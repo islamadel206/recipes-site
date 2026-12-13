@@ -291,7 +291,7 @@
       player = new window.YT.Player("yt-player",{
         videoId:recipe.video_id,
         host:"https://www.youtube-nocookie.com",
-        playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,start:Math.floor(pendingSeek || 0)},
+        playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:0,start:Math.floor(pendingSeek || 0)},
         events:{
           onReady:(event) => {
             playerReady = true;
