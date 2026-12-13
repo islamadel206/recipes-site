@@ -7,7 +7,7 @@
     python fetch_videos.py links.txt
 
 links.txt: لينك في كل سطر (الأسطر الفاضية وما يبدأ بـ # بيتجاهلها).
-الناتج: مجلد out/ فيه ملف .txt لكل فيديو، وملف index.json فيه ملخص.
+الناتج: مجلد transcripts/ فيه ملف .txt لكل فيديو (بيتشغل تلقائيًا من GitHub Actions)، وملف index.json فيه ملخص.
 """
 import json
 import re
@@ -19,7 +19,8 @@ try:
 except ImportError:
     sys.exit("ثبّت الأداة الأول:  pip install yt-dlp")
 
-OUT = Path("out")
+import os
+OUT = Path(os.environ.get("OUT_DIR", "transcripts"))
 LANGS = ["ar", "ar-EG", "en"]
 
 
@@ -85,6 +86,10 @@ def main():
             if u.strip() and not u.startswith("#")]
     results = []
     for i, url in enumerate(urls, 1):
+        m = re.search(r"(?:v=|youtu\.be/|shorts/)([\w-]{11})", url)
+        if m and (OUT / f"{m.group(1)}.txt").exists():
+            print(f"[{i}/{len(urls)}] SKIP (موجود) {url}")
+            continue
         try:
             r = process(url)
             print(f"[{i}/{len(urls)}] OK   {r['title']}" + ("" if r["has_transcript"] else "  (مفيش ترجمة)"))
@@ -92,8 +97,8 @@ def main():
         except Exception as e:
             print(f"[{i}/{len(urls)}] FAIL {url}: {str(e)[:120]}")
             results.append({"url": url, "error": str(e)[:200]})
-    (OUT / "index.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nخلصنا. الملفات في مجلد {OUT}/  — ارفع المجلد (أو ملف zip) هنا.")
+    (OUT / "last_run.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nخلصنا. الملفات في مجلد {OUT}/")
 
 
 if __name__ == "__main__":
