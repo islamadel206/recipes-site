@@ -49,6 +49,9 @@ def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     published = data.get("recipes",[])
     ids = {r.get("id") for r in published}
+    videos = {r.get("video_id") for r in published if r.get("video_id")}
+    if args.video_id in videos:
+        sys.exit("هذا الفيديو لديه وصفة منشورة بالفعل؛ تم منع النشر المكرر.")
     conflicts = [r.get("id") for r in recipes if r.get("id") in ids]
     if conflicts: sys.exit("معرّفات موجودة بالفعل في المكتبة: " + ", ".join(conflicts))
     approved_at = now()
