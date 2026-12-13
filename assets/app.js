@@ -19,7 +19,7 @@
   }
   document.querySelectorAll("[data-site-name]").forEach((el) => (el.textContent = data.site.name));
   document.querySelectorAll("[data-site-tagline]").forEach((el) => (el.textContent = data.site.tagline));
-  document.title = document.title.replace("{site}", data.site.name);
+  
 
   const list = document.getElementById("list");
   if (list) {
