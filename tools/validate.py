@@ -64,8 +64,8 @@ def validate_recipe(recipe,label,errors):
 
     for key in ("tags","equipment","variations","tips","needs_review"):
         if key in recipe and not isinstance(recipe[key],list): errors.append(label + ": " + key + " يجب أن يكون قائمة")
-    if recipe.get("source_url") and not str(recipe["source_url"]).startswith("https://www.youtube.com/"):
-        errors.append(label + ": source_url ليس رابط YouTube")
+    if recipe.get("source_url") and not str(recipe["source_url"]).startswith(("https://www.youtube.com/", "https://youtube.com/", "https://youtu.be/")):
+        errors.append(label + ": source_url ليس رابط YouTube صالحًا")
     if recipe.get("video_id") and not re.fullmatch(r"[A-Za-z0-9_-]{11}",str(recipe["video_id"])):
         errors.append(label + ": video_id غير صالح")
 
