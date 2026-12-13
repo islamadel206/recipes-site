@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "pending_review",
+  "status": "approved",
   "video_id": "H7IhKP6vmuk",
   "source_url": "https://www.youtube.com/watch?v=H7IhKP6vmuk",
   "model": "gemini-3.8-flash",
@@ -403,7 +403,10 @@
         "تقدر تستغنى عن عجن الـ 5 دقايق بالإيد لو مستعجل وتكتفي بضرب الكبة."
       ],
       "needs_review": [],
-      "serving_tip": "تتقطع وهي سخنة وتتقدم مع صوص الرانش لبيتزا الفراخ والكاتشب لبيتزا الهوت دوج."
+      "serving_tip": "تتقطع وهي سخنة وتتقدم مع صوص الرانش لبيتزا الفراخ والكاتشب لبيتزا الهوت دوج.",
+      "review_status": "approved",
+      "approved_at": "2026-12-13T16:38:05+00:00"
     }
-  ]
+  ],
+  "approved_at": "2026-12-13T16:38:05+00:00"
 }
