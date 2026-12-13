@@ -9,10 +9,18 @@
     if (f) return (whole ? toAr(whole) + " و" : "") + f;
     return toAr(Math.round(n * 100) / 100);
   }
-  const timerText = (s) =>
-    s.timer_max && s.timer_min && s.timer_max !== s.timer_min
-      ? `${toAr(s.timer_min)}–${toAr(s.timer_max)} دقيقة`
-      : s.timer_min ? `${toAr(s.timer_min)} دقيقة` : "";
+  const dur = (m) => {
+    if (m < 60) return `${toAr(m)} دقيقة`;
+    const h = Math.floor(m / 60), r = m % 60;
+    const hw = h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h <= 10 ? `${toAr(h)} ساعات` : `${toAr(h)} ساعة`;
+    return r ? `${hw} و${toAr(r)} دقيقة` : hw;
+  };
+  const timerText = (s) => {
+    if (!s.timer_min) return "";
+    if (s.timer_max && s.timer_max !== s.timer_min)
+      return s.timer_max < 60 ? `${toAr(s.timer_min)}–${toAr(s.timer_max)} دقيقة` : `${dur(s.timer_min)} إلى ${dur(s.timer_max)}`;
+    return dur(s.timer_min);
+  };
 
   let data;
   try {
