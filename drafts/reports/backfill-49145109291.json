@@ -1,0 +1,54 @@
+{
+  "updated_at": "2026-12-13T18:10:50+00:00",
+  "method": "timestamped_caption_alignment",
+  "results": [
+    {
+      "recipe": "crispy-chicken-pane",
+      "title": "دجاج بانيه مقرمش",
+      "video_id": "skYgLpohgW8",
+      "location": "published",
+      "caption_error": "ERROR: [youtube] skYgLpohgW8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting Y",
+      "timestamp_method": "existing_gemini_preserved",
+      "ingredients_matched": 19,
+      "ingredients_total": 19,
+      "steps_matched": 9,
+      "steps_total": 9,
+      "steps_rejected_out_of_order": [],
+      "unmatched_ingredients": [],
+      "unmatched_steps": [],
+      "status": "synced"
+    },
+    {
+      "recipe": "crispy-chicken-strips",
+      "title": "ستربس الدجاج المقرمش",
+      "video_id": "KYbGqD2wQgo",
+      "location": "published",
+      "caption_error": "ERROR: [youtube] KYbGqD2wQgo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting Y",
+      "timestamp_method": "existing_gemini_preserved",
+      "ingredients_matched": 26,
+      "ingredients_total": 26,
+      "steps_matched": 13,
+      "steps_total": 13,
+      "steps_rejected_out_of_order": [],
+      "unmatched_ingredients": [],
+      "unmatched_steps": [],
+      "status": "synced"
+    },
+    {
+      "recipe": "easy-homemade-pizza",
+      "title": "أسهل بيتزا في البيت",
+      "video_id": "H7IhKP6vmuk",
+      "location": "published",
+      "caption_error": "ERROR: [youtube] H7IhKP6vmuk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting Y",
+      "timestamp_method": "existing_gemini_preserved",
+      "ingredients_matched": 31,
+      "ingredients_total": 31,
+      "steps_matched": 13,
+      "steps_total": 13,
+      "steps_rejected_out_of_order": [],
+      "unmatched_ingredients": [],
+      "unmatched_steps": [],
+      "status": "synced"
+    }
+  ]
+}
