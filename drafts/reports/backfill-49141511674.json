@@ -1,0 +1,24 @@
+{
+  "updated_at": "2026-12-13T17:36:55+00:00",
+  "method": "youtube_caption_segments",
+  "results": [
+    {
+      "recipe": "crispy-chicken-pane",
+      "video_id": "skYgLpohgW8",
+      "status": "failed",
+      "error": "ERROR: [youtube] skYgLpohgW8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies"
+    },
+    {
+      "recipe": "crispy-chicken-strips",
+      "video_id": "KYbGqD2wQgo",
+      "status": "failed",
+      "error": "ERROR: [youtube] KYbGqD2wQgo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies"
+    },
+    {
+      "recipe": "easy-homemade-pizza",
+      "video_id": "H7IhKP6vmuk",
+      "status": "failed",
+      "error": "ERROR: [youtube] H7IhKP6vmuk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies"
+    }
+  ]
+}
