@@ -24,7 +24,7 @@
 
   let data;
   try {
-    data = await (await fetch("data/recipes.json")).json();
+    data = await (await fetch("data/recipes.json", { cache: "no-cache" })).json();
   } catch (e) {
     document.body.insertAdjacentHTML("beforeend", '<p class="empty">تعذّر تحميل الوصفات. شغّل الموقع عبر خادم محلي أو GitHub Pages.</p>');
     return;
