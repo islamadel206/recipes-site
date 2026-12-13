@@ -3,9 +3,14 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
-from timestamp_alignment import parse_vtt, parse_time, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload, fetch_local_caption_file
+from timestamp_alignment import parse_vtt, parse_time, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload, fetch_local_caption_file, _video_id_from_url
 
 class TimestampCaptionTests(unittest.TestCase):
+
+    def test_youtube_video_id_is_read_from_watch_and_short_urls(self):
+        video_id = "skYgLpohgW8"
+        self.assertEqual(_video_id_from_url("https://www.youtube.com/watch?v=" + video_id), video_id)
+        self.assertEqual(_video_id_from_url("https://youtu.be/" + video_id), video_id)
 
     def test_vtt_without_hour_field_is_supported(self):
         self.assertEqual(parse_time("01:20.500"), 80.5)

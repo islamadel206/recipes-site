@@ -1,0 +1,25 @@
+name: Test recipe timestamp alignment
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/timestamp_alignment.py
+      - tools/backfill_timestamps.py
+      - tools/test_timestamp_alignment.py
+      - .github/workflows/backfill-timestamps.yml
+      - .github/workflows/test-timestamp-alignment.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python3 -m py_compile tools/timestamp_alignment.py tools/backfill_timestamps.py tools/extract_recipes.py tools/validate.py
+      - name: Test caption parsing and local subtitle matching
+        run: python3 -m unittest discover -s tools -p "test_timestamp_alignment.py" -v
