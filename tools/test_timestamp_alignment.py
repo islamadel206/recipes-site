@@ -101,7 +101,7 @@ class TimestampCaptionTests(unittest.TestCase):
 
         pane = recipes["crispy-chicken-pane"]
         pane_coating = [item for item in pane["ingredients"] if item.get("group") == "التغليف"]
-        self.assertEqual([item["start_seconds"] for item in pane_coating], [80, 80, 80, 80, 80, 80, 80, 94])
+        self.assertEqual([item["start_seconds"] for item in pane_coating], [78, 78, 78, 78, 78, 78, 78, 94])
         self.assertTrue(all(item["timestamp_source"] == "vidiq_transcript" for item in pane_coating))
         self.assertEqual([step["start_seconds"] for step in pane["steps"][3:7]], [61, 94, 94, 112])
 
@@ -111,16 +111,20 @@ class TimestampCaptionTests(unittest.TestCase):
         self.assertTrue(all(item["timestamp_source"] == "vidiq_transcript" for item in strips_coating))
         egg_items = [item for item in strips["ingredients"] if item.get("group") == "خليط البيض"]
         self.assertEqual([item["start_seconds"] for item in egg_items], [97, 97])
-        self.assertEqual([step["start_seconds"] for step in strips["steps"][2:9]], [64, 97, 97, 113, 113, 130, 147])
+        self.assertEqual([step["start_seconds"] for step in strips["steps"][2:9]], [64, 64, 97, 113, 113, 130, 147])
+        self.assertTrue(strips["steps"][2]["timestamp_review_required"])
         for recipe in (pane, strips):
             times = [step["start_seconds"] for step in recipe["steps"]]
             self.assertEqual(times, sorted(times))
 
-    def test_all_ingredient_and_step_seek_buttons_start_four_seconds_early(self):
+    def test_only_direct_transcript_or_manual_times_are_shown_without_global_offset(self):
         root = Path(__file__).resolve().parent.parent
         source = (root / "assets" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("const SEEK_LEAD_SECONDS = 4;", source)
-        self.assertIn("Math.max(0, sourceAt - SEEK_LEAD_SECONDS)", source)
+        self.assertNotIn("SEEK_LEAD_SECONDS", source)
+        self.assertNotIn("sourceAt -", source)
+        self.assertIn('["youtube_caption","vidiq_transcript","manual_verified"].includes(item.timestamp_source)', source)
+        self.assertIn("item.timestamp_review_required !== true", source)
+        self.assertIn("const at = verified ? videoSeconds(item.start_seconds) : null;", source)
         self.assertIn('const detail = seekButton(recipe,item,"شوف الكمية")', source)
         self.assertIn('const link = seekButton(recipe,step,"شوف الخطوة")', source)
 
