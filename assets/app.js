@@ -146,11 +146,12 @@
 
   function factsHTML() {
     const facts = [];
-    if (recipe.difficulty) facts.push(["المستوى",recipe.difficulty,"✦"]);
     if (num(recipe.prep_min) != null) facts.push(["التحضير",duration(recipe.prep_min),"◷"]);
     if (num(recipe.cook_min) != null) facts.push(["الطبخ",duration(recipe.cook_min),"♨"]);
     if (baseServings != null) facts.push(["الكمية",ar(baseServings,0) + " أفراد","🍽"]);
-    return '<div class="facts">' + facts.map((f) => '<div class="fact"><span>' + f[2] + '</span><div><small>' + esc(f[0]) + '</small><b>' + esc(f[1]) + "</b></div></div>").join("") + "</div>";
+    return facts.length
+      ? '<div class="facts">' + facts.map((f) => '<div class="fact"><span>' + f[2] + '</span><div><small>' + esc(f[0]) + '</small><b>' + esc(f[1]) + "</b></div></div>").join("") + "</div>"
+      : "";
   }
 
   function groupIngredients(factor) {
@@ -268,8 +269,6 @@
           '<button type="button" class="action-button" id="print">طباعة الوصفة</button>' +
           '<button type="button" class="action-button secondary" id="share">مشاركة</button></div></div>' +
       "</section>" + factsHTML() +
-      (review.length ? '<details class="review-notes"><summary>ملاحظات صغيرة على الوصفة</summary><ul>' +
-        review.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></details>" : "") +
       '<div class="recipe-layout">' +
         '<aside class="ingredients-panel"><div class="panel-heading"><div><span class="section-kicker">جهّز كل حاجة الأول</span><h2>المقادير</h2></div>' +
           (canScale ? '<div class="servings-control"><button type="button" id="minus" aria-label="قلل الكمية">−</button><b>' +
@@ -283,6 +282,8 @@
       "</div>" +
       (extrasHTML() ? '<section class="extras-section"><div class="panel-heading"><div><span class="section-kicker">على السريع</span><h2>حاجات تفيدك</h2></div></div>' +
         '<div class="extras-grid">' + extrasHTML() + "</div></section>" : "") +
+      (review.length ? '<details class="review-notes"><summary>ملاحظات صغيرة على الوصفة</summary><ul>' +
+        review.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></details>" : "") +
       "";
 
     root.querySelectorAll(".recipe-step").forEach((li) => {
