@@ -2,7 +2,10 @@ name: Add video timestamps to published recipes
 on:
   push:
     branches: [main]
-    paths: [timestamp-refresh.json]
+    paths:
+      - timestamp-refresh.json
+      - captions/*.srt
+      - captions/*.vtt
   workflow_dispatch:
     inputs:
       video_id:
@@ -34,7 +37,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY secret is missing."; exit 1; }
-      - name: Re-sync timestamps from YouTube captions (recipe text and quantities are untouched)
+      - name: Re-sync timestamps from uploaded or available YouTube captions (recipe text and quantities are untouched)
         id: align
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -42,7 +45,7 @@ jobs:
           VIDEO_ID: ${{ inputs.video_id }}
         run: python3 tools/backfill_timestamps.py $VIDEO_ID
       - name: Validate
-        run: python3 tools/validate.py
+        run: python3 tools/validate.py --include-drafts
       - name: Commit and publish
         env:
           GH_TOKEN: ${{ github.token }}

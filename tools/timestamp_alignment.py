@@ -6,15 +6,17 @@ import re
 import tempfile
 from pathlib import Path
 
-_TIME_RE = re.compile(r"^(?:(\d{2,}):)?(\d{2}):(\d{2})[.,](\d{3})$")
+ROOT = Path(__file__).resolve().parent.parent
+_TIME_RE = re.compile(r"^(?:(\d{2,}):)?(\d{2}):(\d{2})(?:[.,](\d{1,3}))?$")
 
 def parse_time(value):
     match = _TIME_RE.match(value.strip())
     if not match:
         return None
+    fraction = (match.group(4) or "0").ljust(3, "0")[:3]
     return (int(match.group(1) or 0) * 3600 +
             int(match.group(2)) * 60 + int(match.group(3)) +
-            int(match.group(4)) / 1000)
+            int(fraction) / 1000)
 
 def parse_vtt(content):
     """Return caption cues with stable IDs and integer seek seconds."""
@@ -42,6 +44,31 @@ def parse_vtt(content):
             cues.append({"id": len(cues), "start_seconds": int(start),
                          "start_exact": round(start, 3), "text": text[:500]})
     return cues
+
+def _video_id_from_url(url):
+    match = re.search(r"(?:v=|youtu\\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", str(url or ""))
+    return match.group(1) if match else None
+
+def fetch_local_caption_file(url):
+    """Prefer a user-supplied, timestamped SRT/VTT file matching this video ID."""
+    video_id = _video_id_from_url(url)
+    if not video_id:
+        return None
+    folder = ROOT / "captions"
+    for extension in ("vtt", "srt"):
+        path = folder / (video_id + "." + extension)
+        if not path.is_file():
+            continue
+        segments = parse_vtt(path.read_text(encoding="utf-8-sig", errors="replace"))
+        if segments:
+            return {
+                "provider": "uploaded_caption_file",
+                "language": "unknown",
+                "automatic": None,
+                "segments": segments,
+                "caption_file": path.name
+            }
+    return None
 
 def _jsonrpc_payload(response):
     """Decode JSON or the final JSON-RPC event and return its result object."""
@@ -235,7 +262,11 @@ def _language_rank(language, automatic):
     return (4 + source_rank, language)
 
 def fetch_caption_segments(url):
-    """Try two hosted timed-caption MCPs, then use yt-dlp only as a last resort."""
+    """Prefer a matching uploaded SRT/VTT, then hosted caption services and yt-dlp."""
+    local = fetch_local_caption_file(url)
+    if local:
+        print("تم استخدام ملف الترجمة المرفوع: " + local["caption_file"])
+        return local
     try:
         return fetch_from_datatoll(url)
     except Exception as primary_error:

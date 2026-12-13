@@ -1,8 +1,16 @@
 import unittest
 from types import SimpleNamespace
-from timestamp_alignment import parse_vtt, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload
+from timestamp_alignment import parse_vtt, parse_time, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload
 
 class TimestampCaptionTests(unittest.TestCase):
+
+    def test_vtt_without_hour_field_is_supported(self):
+        self.assertEqual(parse_time("01:20.500"), 80.5)
+        self.assertEqual(parse_time("01:20"), 80)
+
+    def test_srt_without_milliseconds_is_not_assumed(self):
+        self.assertIsNone(parse_time("00:01:20"))
+
     def test_caption_start_is_converted_to_seek_second(self):
         vtt = """WEBVTT
 

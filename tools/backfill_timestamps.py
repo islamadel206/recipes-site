@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild published recipe timestamps from actual timestamped YouTube captions."""
+"""Synchronize published recipes and pending drafts from timestamped captions."""
 import copy, json, os, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,8 +10,10 @@ from timestamp_alignment import fetch_caption_segments, format_caption_context
 
 ROOT = ex.ROOT
 DATA = ex.DATA
-REPORT_DIR = ex.DRAFTS / "reports"
+DRAFTS = ex.DRAFTS
+REPORT_DIR = DRAFTS / "reports"
 TOUCHED = ("start_seconds", "source_evidence", "timestamp_source", "timestamp_segment_id")
+AUTO_TIMESTAMP_NOTE = "من غير توقيت متزامن موثق"
 
 PROMPT = """مهمتك مطابقة كل مكوّن وكل خطوة مع مقطع ترجمة موجود بالفعل.
 قواعد لا تتجاوزها:
@@ -20,7 +22,7 @@ PROMPT = """مهمتك مطابقة كل مكوّن وكل خطوة مع مقط�
 - المكوّنات المتكررة (مثل الملح) لها مقطع مستقل لكل مجموعة عند تكرار ذكرها.
 - لا تختَر مقطعًا لمجرد قربه زمنيًا. لو النص لا يذكر المكوّن/الخطوة بوضوح، استخدم null.
 - الخطوات لازم تكون بترتيب الفيديو. لا تغيّر ترتيبها المكتوب.
-- لا تغيّر نص الوصفة أو المقادير أو أي شيء آخر.
+- لا تغيّر نص الوصفة أو المقادير أو ترتيبها.
 - أعد JSON فقط:
 {{"ingredients":[{{"i":0,"segment_id":null}}],"steps":[{{"i":0,"segment_id":null}}]}}
 
@@ -45,8 +47,8 @@ def prompt_for(recipe, segments):
             n, item.get("group") or "-", item.get("name", ""),
             (" — " + qty) if qty else ""))
     steps = ["[%d] %s" % (n, item.get("text", "")) for n, item in enumerate(recipe.get("steps", []))]
-    return PROMPT.format(ingredients="\n".join(ingredients),
-                         steps="\n".join(steps),
+    return PROMPT.format(ingredients="\\n".join(ingredients),
+                         steps="\\n".join(steps),
                          captions=format_caption_context(segments))
 
 def collect(result, key, count, segments):
@@ -82,18 +84,31 @@ def apply(recipe, result, segments):
     new = copy.deepcopy(recipe)
     ingredients_map = collect(result, "ingredients", len(new["ingredients"]), segments)
     steps_map = collect(result, "steps", len(new["steps"]), segments)
+
+    # Preserve timestamps that have already been manually checked by a person.
     for item in new["ingredients"] + new["steps"]:
-        clear_timestamp(item)
+        if item.get("timestamp_source") != "manual_verified":
+            clear_timestamp(item)
 
     matched_ingredients = 0
     for index, item in enumerate(new["ingredients"]):
-        if set_segment(item, ingredients_map.get(index), segments):
+        if item.get("timestamp_source") == "manual_verified" and item.get("start_seconds") is not None:
+            matched_ingredients += 1
+        elif set_segment(item, ingredients_map.get(index), segments):
             matched_ingredients += 1
 
     matched_steps = 0
     rejected_order = []
     previous = -1
     for index, item in enumerate(new["steps"]):
+        if item.get("timestamp_source") == "manual_verified" and item.get("start_seconds") is not None:
+            candidate_seconds = item["start_seconds"]
+            if candidate_seconds < previous:
+                rejected_order.append(index)
+            else:
+                matched_steps += 1
+                previous = candidate_seconds
+            continue
         segment_id = steps_map.get(index)
         if segment_id is None:
             continue
@@ -114,18 +129,69 @@ def apply(recipe, result, segments):
         "steps_matched": matched_steps,
         "steps_total": len(new["steps"]),
         "steps_rejected_out_of_order": rejected_order,
-        "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"]) if "start_seconds" not in item],
-        "unmatched_steps": [i for i, item in enumerate(new["steps"]) if "start_seconds" not in item],
+        "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"])
+                                  if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None],
+        "unmatched_steps": [i for i, item in enumerate(new["steps"])
+                            if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None],
     }
     return new, report
 
+def update_timestamp_review(recipe):
+    notes = recipe.get("needs_review", [])
+    if not isinstance(notes, list):
+        notes = []
+    notes = [note for note in notes
+             if not (isinstance(note, str) and note.startswith("فيه ") and AUTO_TIMESTAMP_NOTE in note)]
+    missing = sum(1 for item in recipe.get("ingredients", []) + recipe.get("steps", [])
+                  if item.get("timestamp_source") not in ("youtube_caption","manual_verified")
+                  or item.get("start_seconds") is None
+                  or not str(item.get("source_evidence") or "").strip())
+    if missing:
+        notes.append("فيه %d مكوّن/خطوة %s؛ راجعهم قبل النشر." % (missing, AUTO_TIMESTAMP_NOTE))
+    recipe["needs_review"] = notes
+
+def strip_timestamp_notes(recipe):
+    clone = copy.deepcopy(recipe)
+    for item in clone.get("ingredients", []) + clone.get("steps", []):
+        clear_timestamp(item)
+    clone["needs_review"] = [
+        note for note in clone.get("needs_review", [])
+        if not (isinstance(note, str) and note.startswith("فيه ") and AUTO_TIMESTAMP_NOTE in note)
+    ]
+    return clone
+
 def same_except_timestamps(left, right):
-    a, b = copy.deepcopy(left), copy.deepcopy(right)
-    for recipe in (a, b):
-        for group in ("ingredients", "steps"):
-            for item in recipe.get(group, []):
-                clear_timestamp(item)
-    return a == b
+    return strip_timestamp_notes(left) == strip_timestamp_notes(right)
+
+def map_recipe(recipe, url, segments):
+    response = ex.call_gemini(url, prompt_for(recipe, segments))
+    mapping = ex.parse_response(response)
+    updated, stats = apply(recipe, mapping, segments)
+    if not same_except_timestamps(recipe, updated):
+        raise RuntimeError("تغيرت بيانات خارج حقول التوقيت؛ تم رفض التعديل")
+    update_timestamp_review(updated)
+    return updated, stats
+
+def event_caption_ids():
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    if not event_path or not Path(event_path).is_file():
+        return set()
+    try:
+        event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    paths = []
+    for commit in event.get("commits", []) or []:
+        paths.extend(commit.get("added", []) or [])
+        paths.extend(commit.get("modified", []) or [])
+    paths.extend(event.get("head_commit", {}).get("added", []) or [])
+    paths.extend(event.get("head_commit", {}).get("modified", []) or [])
+    found = set()
+    for path in paths:
+        match = re.fullmatch(r"captions/([A-Za-z0-9_-]{11})\\.(?:srt|vtt)", str(path), re.I)
+        if match:
+            found.add(match.group(1))
+    return found
 
 def requested_ids():
     args = sys.argv[1:]
@@ -134,13 +200,19 @@ def requested_ids():
     env_id = os.environ.get("VIDEO_ID", "").strip()
     if env_id:
         return {env_id}
+    caption_ids = event_caption_ids()
+    refresh_ids = set()
     if os.environ.get("GITHUB_EVENT_NAME") == "push":
         request_file = ROOT / "timestamp-refresh.json"
         if request_file.exists():
-            request = json.loads(request_file.read_text(encoding="utf-8"))
-            values = request.get("video_ids", []) if isinstance(request, dict) else []
-            return {str(value) for value in values if re.fullmatch(r"[A-Za-z0-9_-]{11}", str(value))}
-    return set()
+            try:
+                request = json.loads(request_file.read_text(encoding="utf-8"))
+                values = request.get("video_ids", []) if isinstance(request, dict) else []
+                refresh_ids = {str(value) for value in values
+                               if re.fullmatch(r"[A-Za-z0-9_-]{11}", str(value))}
+            except Exception:
+                refresh_ids = set()
+    return caption_ids | refresh_ids
 
 def main():
     if not ex.KEY:
@@ -148,68 +220,119 @@ def main():
     wanted = requested_ids()
     data = json.loads(DATA.read_text(encoding="utf-8"))
     report = []
-    changed = False
+    changed_data = False
+    changed_drafts = False
+    captions_cache = {}
+    published_ids = {recipe.get("video_id") for recipe in data.get("recipes", [])
+                     if isinstance(recipe, dict) and recipe.get("video_id")}
 
-    for idx, recipe in enumerate(data.get("recipes", [])):
+    def captions_for(video_id, url):
+        if video_id not in captions_cache:
+            captions_cache[video_id] = fetch_caption_segments(url)
+        return captions_cache[video_id]
+
+    def run_one(recipe, video_id, url, recipe_label):
+        entry = {"recipe": recipe.get("id"), "title": recipe.get("title"),
+                 "video_id": video_id, "location": recipe_label}
+        try:
+            caption_data = captions_for(video_id, url)
+            segments = caption_data["segments"]
+            entry["caption_provider"] = caption_data.get("provider")
+            entry["caption_file"] = caption_data.get("caption_file")
+            entry["caption_language"] = caption_data.get("language")
+            updated, stats = map_recipe(recipe, url, segments)
+            entry.update(stats)
+            complete = not stats["unmatched_ingredients"] and not stats["unmatched_steps"]
+            entry["status"] = "synced" if complete else "partial"
+            return updated, entry, True
+        except Exception as exc:
+            entry["status"] = "failed"
+            entry["error"] = str(exc)[:600]
+            return recipe, entry, False
+
+    # Sync the public recipes first.
+    for index, recipe in enumerate(data.get("recipes", [])):
         video_id = recipe.get("video_id")
         if not video_id or (wanted and video_id not in wanted):
             continue
-        entry = {"recipe": recipe.get("id"), "video_id": video_id}
-        print("إعادة مزامنة توقيتات: %s (%s)" % (recipe.get("title"), video_id))
-        try:
-            caption_data = fetch_caption_segments(recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id)
-            segments = caption_data["segments"]
-            entry["caption_provider"] = caption_data.get("provider")
-            entry["caption_language"] = caption_data.get("language")
-            entry["caption_automatic"] = caption_data.get("automatic")
-            response = ex.call_gemini(
-                recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id,
-                prompt_for(recipe, segments)
-            )
-            mapping = ex.parse_response(response)
-            updated, stats = apply(recipe, mapping, segments)
-            entry.update(stats)
-            if not same_except_timestamps(recipe, updated):
-                raise RuntimeError("تغيرت بيانات خارج حقول التوقيت؛ تم رفض التعديل")
-            if updated != recipe:
-                data["recipes"][idx] = updated
-                changed = True
-            entry["status"] = "synced"
-        except Exception as exc:
-            entry["status"] = "failed"
-            entry["error"] = str(exc)[:500]
+        url = recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id
+        print("مزامنة وصفة منشورة: %s (%s)" % (recipe.get("title"), video_id))
+        updated, entry, fetched = run_one(recipe, video_id, url, "published")
+        if fetched and updated != recipe:
+            data["recipes"][index] = updated
+            changed_data = True
+        report.append(entry)
         print("  -> %s | مكونات %s/%s | خطوات %s/%s" % (
             entry["status"], entry.get("ingredients_matched", 0), entry.get("ingredients_total", 0),
             entry.get("steps_matched", 0), entry.get("steps_total", 0)))
-        report.append(entry)
 
-    if changed:
+    # Sync pending drafts too, so a caption file uploaded with a new recipe can
+    # give it the same verified timing process before approval.
+    for draft_path in sorted(DRAFTS.glob("*.json")):
+        if draft_path.name in ("failures.json", "batch-report.json"):
+            continue
+        try:
+            draft = json.loads(draft_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(draft, dict) or draft.get("status") != "pending_review":
+            continue
+        video_id = str(draft.get("video_id") or draft_path.stem)
+        if video_id in published_ids or (wanted and video_id not in wanted):
+            continue
+        recipes = draft.get("recipes")
+        if not isinstance(recipes, list) or not recipes:
+            continue
+        url = draft.get("source_url") or "https://www.youtube.com/watch?v=" + video_id
+        draft_changed = False
+        for index, recipe in enumerate(recipes):
+            if not isinstance(recipe, dict):
+                continue
+            print("مزامنة مسودة: %s (%s)" % (recipe.get("title"), video_id))
+            updated, entry, fetched = run_one(recipe, video_id, url, "draft:" + draft_path.name)
+            if fetched and updated != recipe:
+                recipes[index] = updated
+                draft_changed = True
+            report.append(entry)
+            print("  -> %s | مكونات %s/%s | خطوات %s/%s" % (
+                entry["status"], entry.get("ingredients_matched", 0), entry.get("ingredients_total", 0),
+                entry.get("steps_matched", 0), entry.get("steps_total", 0)))
+        if draft_changed:
+            draft["recipes"] = recipes
+            draft["timestamp_method"] = "uploaded_caption_file_or_caption_provider"
+            draft["timestamp_synced_at"] = now()
+            draft_path.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            changed_drafts = True
+
+    if changed_data:
         DATA.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     run_id = re.sub(r"[^A-Za-z0-9_-]", "-", os.environ.get("GITHUB_RUN_ID", "local"))
     report_path = REPORT_DIR / ("backfill-" + run_id + ".json")
-    report_path.write_text(json.dumps({"updated_at": now(), "method": "youtube_caption_segments", "results": report},
-                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps({"updated_at": now(), "method": "timestamped_caption_alignment",
+                                       "results": report}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as stream:
-            stream.write("## إعادة مزامنة توقيتات الفيديو\n\n")
+            stream.write("## مزامنة توقيتات الفيديو\n\n")
             for item in report:
-                stream.write("- **%s**: %s — مكونات %s/%s، خطوات %s/%s\n" % (
-                    item.get("recipe"), item.get("status"),
+                stream.write("- **%s** (%s): %s — مكونات %s/%s، خطوات %s/%s\n" % (
+                    item.get("title") or item.get("recipe"), item.get("location"), item.get("status"),
                     item.get("ingredients_matched", 0), item.get("ingredients_total", 0),
                     item.get("steps_matched", 0), item.get("steps_total", 0)))
             if not report:
-                stream.write("- لم يتم العثور على وصفات مطابقة لمعرفات الفيديو المطلوبة.\n")
+                stream.write("- لا توجد وصفات تطابق الفيديوهات المطلوبة.\n")
 
-    failures = [item for item in report if item["status"] == "failed"]
+    failures = [item for item in report if item.get("status") != "synced"]
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
             stream.write("has_failures=" + str(bool(failures)).lower() + "\n")
             stream.write("failed_count=" + str(len(failures)) + "\n")
+            stream.write("changed_data=" + str(changed_data).lower() + "\n")
+            stream.write("changed_drafts=" + str(changed_drafts).lower() + "\n")
 
 if __name__ == "__main__":
     main()
