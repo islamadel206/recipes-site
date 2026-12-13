@@ -106,14 +106,16 @@ def apply(recipe, result, segments):
     ingredients_map = collect(result, "ingredients", len(new["ingredients"]), segments)
     steps_map = collect(result, "steps", len(new["steps"]), segments)
 
-    # Preserve timestamps that have already been manually checked by a person.
+    # Preserve manually verified and original Gemini extraction timestamps.
+    # A source-timed caption match can replace these below.
+    preserved = ("manual_verified", "gemini_video")
     for item in new["ingredients"] + new["steps"]:
-        if item.get("timestamp_source") != "manual_verified":
+        if item.get("timestamp_source") not in preserved:
             clear_timestamp(item)
 
     matched_ingredients = 0
     for index, item in enumerate(new["ingredients"]):
-        if item.get("timestamp_source") == "manual_verified" and item.get("start_seconds") is not None:
+        if item.get("timestamp_source") in ("manual_verified", "gemini_video") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
             matched_ingredients += 1
         elif set_segment(item, ingredients_map.get(index), segments):
             matched_ingredients += 1
@@ -122,7 +124,7 @@ def apply(recipe, result, segments):
     rejected_order = []
     previous = -1
     for index, item in enumerate(new["steps"]):
-        if item.get("timestamp_source") == "manual_verified" and item.get("start_seconds") is not None:
+        if item.get("timestamp_source") in ("manual_verified", "gemini_video") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
             candidate_seconds = item["start_seconds"]
             if candidate_seconds < previous:
                 rejected_order.append(index)
@@ -219,9 +221,12 @@ def collect_gemini(result, key, count):
 def apply_gemini(recipe, result):
     """Apply second-level timings returned by Gemini after inspecting the actual video."""
     new = copy.deepcopy(recipe)
-    trusted = ("youtube_caption", "manual_verified")
+    trusted = ("youtube_caption", "gemini_video", "manual_verified")
     for item in new.get("ingredients", []) + new.get("steps", []):
-        if item.get("timestamp_source") not in trusted:
+        # Legacy records with a Gemini time and evidence predate timestamp_source.
+        if item.get("timestamp_source") is None and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+            item["timestamp_source"] = "gemini_video"
+        elif item.get("timestamp_source") not in trusted:
             clear_timestamp(item)
 
     ingredient_map = collect_gemini(result, "ingredients", len(new.get("ingredients", [])))
@@ -334,6 +339,42 @@ def requested_ids():
                 refresh_ids = set()
     return caption_ids | refresh_ids
 
+def timestamp_stats(recipe):
+    valid = ("youtube_caption", "gemini_video", "manual_verified")
+    ingredients = recipe.get("ingredients", [])
+    steps = recipe.get("steps", [])
+    missing_ingredients = [i for i, item in enumerate(ingredients)
+                           if item.get("timestamp_source") not in valid
+                           or item.get("start_seconds") is None
+                           or not str(item.get("source_evidence") or "").strip()]
+    missing_steps = [i for i, item in enumerate(steps)
+                     if item.get("timestamp_source") not in valid
+                     or item.get("start_seconds") is None
+                     or not str(item.get("source_evidence") or "").strip()]
+    rejected_order = []
+    previous = -1
+    for index, item in enumerate(steps):
+        seconds = item.get("start_seconds")
+        if item.get("timestamp_source") not in valid or seconds is None:
+            continue
+        if seconds < previous:
+            rejected_order.append(index)
+        else:
+            previous = seconds
+    return {
+        "ingredients_matched": len(ingredients) - len(missing_ingredients),
+        "ingredients_total": len(ingredients),
+        "steps_matched": len(steps) - len(missing_steps),
+        "steps_total": len(steps),
+        "steps_rejected_out_of_order": rejected_order,
+        "unmatched_ingredients": missing_ingredients,
+        "unmatched_steps": missing_steps
+    }
+
+def timestamps_complete(recipe):
+    stats = timestamp_stats(recipe)
+    return not stats["unmatched_ingredients"] and not stats["unmatched_steps"] and not stats["steps_rejected_out_of_order"]
+
 def main():
     if not ex.KEY:
         sys.exit("GEMINI_API_KEY مش موجود")
@@ -369,9 +410,15 @@ def main():
                     entry["timestamp_method"] = "youtube_caption+gemini_video"
             except Exception as caption_exc:
                 entry["caption_error"] = str(caption_exc)[:400]
-                print("  -> الترجمة غير متاحة؛ إعادة مراجعة التوقيت مباشرة من فيديو Gemini.")
-                updated, stats = map_gemini_video(recipe, url)
-                entry["timestamp_method"] = "gemini_video"
+                if timestamps_complete(recipe):
+                    updated = recipe
+                    stats = timestamp_stats(recipe)
+                    entry["timestamp_method"] = "existing_gemini_preserved"
+                    print("  -> الترجمة غير متاحة؛ تم الاحتفاظ بتوقيتات Gemini الأصلية المكتملة بدون إعادة تخمين.")
+                else:
+                    print("  -> الترجمة غير متاحة؛ Gemini سيملأ التوقيتات الناقصة فقط ويترك الموجود كما هو.")
+                    updated, stats = map_gemini_video(recipe, url)
+                    entry["timestamp_method"] = "gemini_video_missing_only"
             entry.update(stats)
             complete = not stats["unmatched_ingredients"] and not stats["unmatched_steps"] and not stats.get("steps_rejected_out_of_order")
             entry["status"] = "synced" if complete else "partial"
