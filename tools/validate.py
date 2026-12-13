@@ -21,6 +21,16 @@ def timestamp_warning(recipe,label):
     if mi or ms: return label + ": من غير توقيت: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
     return None
 
+COATING_WORDS = ("بقسماط","كرسبي","بانيه","بانية","كورن فليكس","كورن فليكس")
+def coating_warning(recipe,label):
+    """تنبيه: فيه مكونات تغليف (بقسماط/كرسبي...) من غير مجموعة اسمها «التغليف»."""
+    if not isinstance(recipe,dict): return None
+    ing = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
+    has_coating = any(any(w in str(i.get("name","")) for w in COATING_WORDS) for i in ing)
+    has_group = any("التغليف" in str(i.get("group","")) for i in ing)
+    if has_coating and not has_group: return label + ": فيه مكونات تغليف (بقسماط/كرسبي) من غير مجموعة اسمها «التغليف»"
+    return None
+
 def validate_recipe(recipe,label,errors):
     if not isinstance(recipe,dict):
         errors.append(label + ": الوصفة يجب أن تكون كائن JSON"); return
@@ -97,8 +107,8 @@ def main():
     for n,recipe in enumerate(data["recipes"],1):
         rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
         validate_recipe(recipe,"منشور #" + str(n) + " (" + rid + ")",errors)
-        w = timestamp_warning(recipe,"منشور (" + rid + ")")
-        if w: warnings.append(w)
+        for w in (timestamp_warning(recipe,"منشور (" + rid + ")"), coating_warning(recipe,"منشور (" + rid + ")")):
+            if w: warnings.append(w)
         if rid in seen: errors.append(rid + ": id مكرر في المكتبة المنشورة")
         seen.add(rid)
 
@@ -119,8 +129,8 @@ def main():
             for n,recipe in enumerate(recipes,1):
                 rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
                 validate_recipe(recipe,"مسودة " + path.name + " #" + str(n),errors)
-                w = timestamp_warning(recipe,"مسودة " + path.name + " (" + rid + ")")
-                if w: warnings.append(w)
+                for w in (timestamp_warning(recipe,"مسودة " + path.name + " (" + rid + ")"), coating_warning(recipe,"مسودة " + path.name + " (" + rid + ")")):
+                    if w: warnings.append(w)
                 if rid in local: errors.append(path.name + ": id مكرر داخل المسودة " + rid)
                 local.add(rid)
             draft_total += len(recipes)
