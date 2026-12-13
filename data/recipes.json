@@ -21,8 +21,9 @@
           "amount": 0.5,
           "unit": "كيلو",
           "group": "الدجاج",
-          "start_seconds": 37,
-          "source_evidence": "الشرايح دي كلها على بعضها كان وزنها نص كيلو"
+          "start_seconds": 21,
+          "source_evidence": "لو عندكم صدور فراخ مخلية",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بصل مبشور",
@@ -31,7 +32,8 @@
           "note": "متوسطة الحجم",
           "group": "تتبيلة الفراخ",
           "start_seconds": 40,
-          "source_evidence": "بصلة متوسطة مبشورة"
+          "source_evidence": "بصلة متوسطة مبشورة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
@@ -39,7 +41,8 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الفراخ",
           "start_seconds": 42,
-          "source_evidence": "معلقة صغيرة ملح"
+          "source_evidence": "معلقة صغيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
@@ -47,7 +50,8 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الفراخ",
           "start_seconds": 44,
-          "source_evidence": "ونص معلقة صغيرة فلفل اسود"
+          "source_evidence": "نص معلقة صغيرة فلفل أسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بابريكا",
@@ -55,7 +59,8 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الفراخ",
           "start_seconds": 45,
-          "source_evidence": "ومعلقة صغيرة بابريكا"
+          "source_evidence": "معلقة صغيرة بابريكا",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زعتر طازج (أو نصف ملعقة صغيرة مجفف)",
@@ -64,7 +69,8 @@
           "note": "استخدم عودين طازجين أو نصف ملعقة صغيرة مجفف",
           "group": "تتبيلة الفراخ",
           "start_seconds": 47,
-          "source_evidence": "وعشان عندي زعتر فريش حطيت منه"
+          "source_evidence": "زعتر فريش حطيت منه",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "عصير ليمون",
@@ -72,7 +78,8 @@
           "unit": "حبة",
           "group": "تتبيلة الفراخ",
           "start_seconds": 53,
-          "source_evidence": "عصرت في الاخر عليهم نص لمونة"
+          "source_evidence": "عصرت في الآخر عليهم نص ليمونة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بيض",
@@ -80,15 +87,17 @@
           "unit": "حبة",
           "group": "خليط البيض",
           "start_seconds": 104,
-          "source_evidence": "كسرت بيضتين في حاجة مسطحة"
+          "source_evidence": "كسرت بيضتين في حاجة مسطحة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": null,
           "unit": "رشة",
           "group": "خليط البيض",
-          "start_seconds": 107,
-          "source_evidence": "وحطيت عليها رشة فلفل اسود"
+          "start_seconds": 106,
+          "source_evidence": "رشة فلفل أسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "حليب",
@@ -96,16 +105,18 @@
           "unit": "حسب الحاجة",
           "note": "كمية قليلة لتخفيف البيض",
           "group": "خليط البيض",
-          "start_seconds": 108,
-          "source_evidence": "وشوية حليب صغيرين"
+          "start_seconds": 107,
+          "source_evidence": "وشوية حليب صغيرين",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بقسماط ناعم",
           "amount": 1.5,
           "unit": "كوب",
           "group": "التغليف",
-          "start_seconds": 80,
-          "source_evidence": "كوبايه ونص بقسماط ناعم"
+          "start_seconds": 120,
+          "source_evidence": "كباية ونص بقسماط ناعم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "دقيق",
@@ -113,7 +124,8 @@
           "unit": "كوب",
           "group": "التغليف",
           "start_seconds": 122,
-          "source_evidence": "عليها نص كوبايه دقيق"
+          "source_evidence": "نص كباية دقيق",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "نشا",
@@ -121,7 +133,8 @@
           "unit": "كوب",
           "group": "التغليف",
           "start_seconds": 124,
-          "source_evidence": "وربع كوبايه نشا"
+          "source_evidence": "وربع كباية نشا",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
@@ -129,15 +142,17 @@
           "unit": "ملعقة كبيرة",
           "group": "التغليف",
           "start_seconds": 126,
-          "source_evidence": "معلقة كبيرة ملح"
+          "source_evidence": "معلقة كبيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": 1,
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
-          "start_seconds": 128,
-          "source_evidence": "ومعلقة صغيرة فلفل اسود"
+          "start_seconds": 127,
+          "source_evidence": "معلقة صغيرة فلفل أسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بابريكا",
@@ -145,7 +160,8 @@
           "unit": "ملعقة كبيرة",
           "group": "التغليف",
           "start_seconds": 129,
-          "source_evidence": "ومعلقة كبيرة بابريكا"
+          "source_evidence": "ومعلقة كبيرة بابريكا",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "شطة بودرة",
@@ -153,7 +169,8 @@
           "unit": "حسب الذوق",
           "group": "التغليف",
           "start_seconds": 131,
-          "source_evidence": "وشطة على حسب بتحبوها حراقة قد ايه"
+          "source_evidence": "وشطة على حسب بتحبوها حراقة قد إيه",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زعتر مجفف",
@@ -161,7 +178,8 @@
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
           "start_seconds": 133,
-          "source_evidence": "ومعلقتين صغيرين زعتر مجفف"
+          "source_evidence": "ومعلقتين صغيرين زعتر مجفف",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زيت نباتي للقلي أو للدهن",
@@ -169,7 +187,8 @@
           "unit": "حسب الحاجة",
           "group": "للتسوية",
           "start_seconds": 221,
-          "source_evidence": "الاولى في زيت على نار بين الهادية والمتوسطة"
+          "source_evidence": "الأولى في زيت على نار بين الهادية والمتوسطة",
+          "timestamp_source": "gemini_video"
         }
       ],
       "steps": [
@@ -177,49 +196,53 @@
           "text": "قطّع صدور الفراخ شرايح بانيه، وافصل الجزء الصغير لو موجود.",
           "section": "تجهيز الفراخ",
           "start_seconds": 26,
-          "source_evidence": "اول حاجة انا بحب اشيل الحتة اللي من تحت دي"
+          "source_evidence": "أول حاجة أنا باحب أشيل الحتة اللي من تحت دي",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخلط البصل المبشور مع التوابل والليمون في بولة.",
           "section": "تتبيلة الفراخ",
           "start_seconds": 40,
-          "source_evidence": "فعملتلها تتبيلة عبارة عن بصلة متوسطة مبشورة"
+          "source_evidence": "فعملت لها تتبيلة عبارة عن بصلة متوسطة مبشورة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "ضيف الفراخ للتتبيلة اللي جهزناها وقلّبها كويس. غطّيها وسيبها في التلاجة نص ساعة.",
           "timer_min": 30,
           "section": "تتبيلة الفراخ",
           "uses_group": "تتبيلة الفراخ",
-          "start_seconds": 55,
-          "source_evidence": "وقلبت التتبيلة دي بعدين حطيت فيها الفراخ وغطيت كل الشرايح"
+          "start_seconds": 56,
+          "source_evidence": "بعدين حطيت فيها الفراخ وغطيت كل الشرايح كويس بالتتبيلة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخلط مكونات خلطة البانيه كلها في طبق واسع.",
           "section": "تجهيز التغليف",
           "uses_group": "التغليف",
-          "start_seconds": 80,
-          "source_evidence": "وحطيت المكونات كلها عليهم"
+          "start_seconds": 118,
+          "source_evidence": "وحطيت المكونات كلها عليهم",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخفق البيض مع رشة الفلفل وشوية لبن.",
           "section": "تجهيز التغليف",
-          "uses_group": "خليط البيض",
-          "start_seconds": 104,
-          "source_evidence": "كسرت بيضتين في حاجة مسطحة وحطيت عليها رشة فلفل"
+          "uses_group": "خليط البيض"
         },
         {
           "text": "طلّع الفراخ من التتبيلة وغمّسها في خليط البيض.",
           "section": "تغليف الفراخ",
           "uses_group": "خليط البيض",
           "start_seconds": 146,
-          "source_evidence": "الاول حطيتها في البيض وغطيتها بيه كويس"
+          "source_evidence": "الأول حطيتها في البيض وغطيتها بيه كويس من الناحيتين",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "انقلها لخلطة البانيه واضغط عليها بإيدك عشان القشرة تمسك.",
           "section": "تغليف الفراخ",
           "uses_group": "التغليف",
           "start_seconds": 154,
-          "source_evidence": "بعدين نقلتها على مكس البقسماط والدقيق وغطيتها كويس"
+          "source_evidence": "بعدين نقلتها على مكس البقسماط والدقيق وغطيتها كويس بالمكس ده",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اقلي البانيه في زيت مش كتير على نار هادية لمتوسطة، وقلّبه في النص لحد ما يستوي ويبقى دهبي. صفّيه على مناديل.",
@@ -230,7 +253,8 @@
           "section": "طريقة التسوية",
           "uses_group": "للتسوية",
           "start_seconds": 221,
-          "source_evidence": "الاولى في زيت على نار بين الهادية والمتوسطة"
+          "source_evidence": "سويت البانيه بطريقتين الأولى في زيت على نار بين الهادية والمتوسطة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "ادهن الشرائح زيت من الناحيتين، وحطها على شبكة في الفرن بمروحة أو القلاية الهوائية لحد ما تستوي.",
@@ -241,7 +265,8 @@
           "section": "طريقة التسوية",
           "uses_group": "للتسوية",
           "start_seconds": 249,
-          "source_evidence": "الطريقة التانية للتسوية هي اني بدهنها بس بالفرشة بالزيت"
+          "source_evidence": "الطريقة التانية للتسوية هي إني بدهنها بس بالفرشة بالزيت على الوشين",
+          "timestamp_source": "gemini_video"
         }
       ],
       "tips": [
@@ -251,7 +276,8 @@
       ],
       "needs_review": [
         "الحليب والشطة والزيت حسب الحاجة؛ الفيديو ماحددش كميتهم.",
-        "وقت التحضير والطهي وعدد الحصص مش مذكورين في الفيديو."
+        "وقت التحضير والطهي وعدد الحصص مش مذكورين في الفيديو.",
+        "فيه 1 مكوّن/خطوة من غير توقيت متزامن موثق؛ راجعهم قبل النشر."
       ],
       "storage": "جهّز البانيه وغطّيه واحفظه في الفريزر، واطبخه مباشرة من غير تسييح.",
       "equipment": [
@@ -286,8 +312,9 @@
           "unit": "كيلو",
           "group": "الدجاج",
           "note": "مقطعة شرائح أصابع",
-          "start_seconds": 38,
-          "source_evidence": "كمية الفراخ اللي استخدمتها كانت حوالي نصف كيلو"
+          "start_seconds": 1,
+          "source_evidence": "بستخدم فيه صدور فراخ بقولكم إني بقطع الحتة اللي من تحت دي",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "لبن رايب",
@@ -295,7 +322,8 @@
           "unit": "كوب",
           "group": "تتبيلة الستربس",
           "start_seconds": 41,
-          "source_evidence": "حطيت كوباية لبن رايب"
+          "source_evidence": "حطيت كباية لبن رايب",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
@@ -303,23 +331,26 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الستربس",
           "start_seconds": 49,
-          "source_evidence": "معلقة صغيرة ملح"
+          "source_evidence": "معلقة صغيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": 0.5,
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الستربس",
-          "start_seconds": 50,
-          "source_evidence": "نص معلقة صغيرة فلفل أسود"
+          "start_seconds": 51,
+          "source_evidence": "نص معلقة صغيرة فلفل اسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "كرفس أو زعتر مجفف",
           "amount": 1,
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الستربس",
-          "start_seconds": 52,
-          "source_evidence": "معلقة صغيرة كرفس أو زعتر مجفف"
+          "start_seconds": 53,
+          "source_evidence": "معلقة صغيرة كرفس او زعتر مجفف",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة ثوم",
@@ -327,7 +358,8 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الستربس",
           "start_seconds": 56,
-          "source_evidence": "نص معلقة صغيرة بودرة ثوم"
+          "source_evidence": "نص معلقة صغيرة بودرة توم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة بصل",
@@ -335,7 +367,8 @@
           "unit": "ملعقة صغيرة",
           "group": "تتبيلة الستربس",
           "start_seconds": 58,
-          "source_evidence": "ونص معلقة صغيرة بودرة بصل"
+          "source_evidence": "ونص معلقة صغيرة بودرة بصل",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "صلصة حارة (هوت صوص)",
@@ -343,8 +376,9 @@
           "unit": "حسب الذوق",
           "group": "تتبيلة الستربس",
           "note": "يمكن استبدالها بالشطة أو البابريكا",
-          "start_seconds": 100,
-          "source_evidence": "حطيت هوت صوص"
+          "start_seconds": 101,
+          "source_evidence": "حطيت هوت صوص",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "دقيق",
@@ -352,7 +386,8 @@
           "unit": "كوب",
           "group": "التغليف",
           "start_seconds": 117,
-          "source_evidence": "حطيت في طبق كوباية دقيق"
+          "source_evidence": "حطيت في طبق كباية دقيق",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
@@ -361,7 +396,8 @@
           "group": "التغليف",
           "note": "ممسوحة",
           "start_seconds": 120,
-          "source_evidence": "معلقة صغيرة ممسوحة ملح"
+          "source_evidence": "حطيت معلقة صغيرة ممسوحة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
@@ -369,7 +405,8 @@
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
           "start_seconds": 123,
-          "source_evidence": "ونص معلقة صغيرة فلفل أسود"
+          "source_evidence": "ونص معلقة صغيرة فلفل اسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة ثوم",
@@ -377,15 +414,17 @@
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
           "start_seconds": 125,
-          "source_evidence": "ومعلقة صغيرة بودرة ثوم"
+          "source_evidence": "ومعلقة صغيرة بودرة توم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة بصل",
           "amount": 1,
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
-          "start_seconds": 126,
-          "source_evidence": "ومعلقة صغيرة بودرة بصل"
+          "start_seconds": 127,
+          "source_evidence": "ومعلقة صغيرة بودرة بصل",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بابريكا",
@@ -394,7 +433,8 @@
           "group": "التغليف",
           "note": "ممتلئة",
           "start_seconds": 128,
-          "source_evidence": "ومعلقة صغيرة مليانة بابريكا"
+          "source_evidence": "ومعلقة صغيرة مليانة بابريكا",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "شطة مجففة",
@@ -403,7 +443,8 @@
           "group": "التغليف",
           "note": "اختياري",
           "start_seconds": 130,
-          "source_evidence": "وقدها شطة"
+          "source_evidence": "وقدها شطة عشان عايزها حارقة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بقسماط خشن (كرسبي بانيه)",
@@ -411,24 +452,27 @@
           "unit": "كوب",
           "group": "التغليف",
           "note": "نصف كمية الدقيق",
-          "start_seconds": 134,
-          "source_evidence": "ده بيسموه بقسماط خشن أو كرسبي البانيه"
+          "start_seconds": 137,
+          "source_evidence": "ده بيسموه بقسماط خشن او كرسبي البانيه",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بيض",
           "amount": 3,
           "unit": "حبة",
           "group": "خليط البيض",
-          "start_seconds": 146,
-          "source_evidence": "في بولة تانية حطيت تلات بيضات"
+          "start_seconds": 147,
+          "source_evidence": "حطيت تلات بيضات",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": 0.25,
           "unit": "ملعقة صغيرة",
           "group": "خليط البيض",
-          "start_seconds": 148,
-          "source_evidence": "عليهم ربع معلقة فلفل أسود"
+          "start_seconds": 149,
+          "source_evidence": "عليهم ربع معلقة فلفل اسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زيت نباتي",
@@ -437,15 +481,17 @@
           "group": "للقلي",
           "note": "للقلي العميق",
           "start_seconds": 234,
-          "source_evidence": "للقلي سخنت زيت على نار متوسطة"
+          "source_evidence": "للقلي سخنت زيت على نار متوسطة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "خبز برجر (بن)",
           "amount": null,
           "unit": "حسب الحاجة",
           "group": "مكونات الساندوتش",
-          "start_seconds": 401,
-          "source_evidence": "على البن من تحت"
+          "start_seconds": 402,
+          "source_evidence": "على البن من تحت",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "مايونيز",
@@ -453,15 +499,17 @@
           "unit": "حسب الحاجة",
           "group": "مكونات الساندوتش",
           "start_seconds": 401,
-          "source_evidence": "حطيت مايونيز ومسترده"
+          "source_evidence": "حطيت مايونيز ومسطردة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "مستردة",
           "amount": null,
           "unit": "حسب الحاجة",
           "group": "مكونات الساندوتش",
-          "start_seconds": 401,
-          "source_evidence": "ومسترده على البن"
+          "start_seconds": 402,
+          "source_evidence": "ومسطردة على البن من تحت",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "خيار مخلل",
@@ -469,7 +517,8 @@
           "unit": "شرائح",
           "group": "مكونات الساندوتش",
           "start_seconds": 403,
-          "source_evidence": "وخيار مخلل"
+          "source_evidence": "وخيار مخلل",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "خس",
@@ -477,38 +526,43 @@
           "unit": "مقطع",
           "group": "مكونات الساندوتش",
           "start_seconds": 405,
-          "source_evidence": "وفوقيها خس وجبنة"
+          "source_evidence": "وفوقيها خس وجبنة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "جبنة شيدر",
           "amount": null,
           "unit": "شرائح",
           "group": "مكونات الساندوتش",
-          "start_seconds": 405,
-          "source_evidence": "خس وجبنة"
+          "start_seconds": 406,
+          "source_evidence": "وفوقيها خس وجبنة",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "طماطم",
           "amount": null,
           "unit": "شرائح",
           "group": "مكونات الساندوتش",
-          "start_seconds": 412,
-          "source_evidence": "وطماطم وفراخ وجبنة"
+          "start_seconds": 411,
+          "source_evidence": "مايونيز ومسطردة وطماطم",
+          "timestamp_source": "gemini_video"
         }
       ],
       "steps": [
         {
           "text": "قطّع الفراخ صوابع متساوية، أو استخدم التندرلوين الجاهز.",
           "section": "تجهيز الفراخ",
-          "start_seconds": 18,
-          "source_evidence": "ممكن برضه تعملوها بالصدور نفسها عادي"
+          "start_seconds": 20,
+          "source_evidence": "ممكن برضو تعملوها بالصدور نفسها عادي",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "في بولة، اخلط اللبن الرايب مع مكونات تتبيلة الستربس.",
           "section": "تتبيلة الستربس",
           "uses_group": "تتبيلة الستربس",
           "start_seconds": 41,
-          "source_evidence": "على النص كيلو ده حطيت كوباية لبن رايب"
+          "source_evidence": "على النص كيلو ده حطيت كباية لبن رايب",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "ضيف الفراخ للتتبيلة وقلّب كويس. غطّيها وسيبها في التلاجة من ساعتين لـ12 ساعة، والأفضل 3 ساعات.",
@@ -516,57 +570,65 @@
           "timer_min": 120,
           "timer_max": 720,
           "uses_group": "تتبيلة الستربس",
-          "start_seconds": 107,
-          "source_evidence": "غطيت البولة وشلتها في التلاجة"
+          "start_seconds": 105,
+          "source_evidence": "غطيت البولة وشيلتها في التلاجة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخلط الدقيق والتوابل والبقسماط الخشن في طبق واسع.",
           "section": "تجهيز التغليف",
           "uses_group": "التغليف",
           "start_seconds": 117,
-          "source_evidence": "جبت طبقين حطيت في طبق كوباية دقيق"
+          "source_evidence": "جبت طبقين حطيت في طبق كباية دقيق",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخفق البيض مع ربع ملعقة صغيرة فلفل أسود.",
           "section": "تجهيز التغليف",
           "uses_group": "خليط البيض",
           "start_seconds": 146,
-          "source_evidence": "في بولة تانية حطيت تلات بيضات"
+          "source_evidence": "في بولة تانية حطيت تلات بيضات عليهم ربع معلقة فلفل اسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "طلّع الفراخ من التتبيلة وتخلّص من اللبن الزيادة، وبعدها غلّفها بخلطة الكرسبي.",
           "section": "تغليف الستربس",
           "uses_group": "التغليف",
           "start_seconds": 154,
-          "source_evidence": "طلعت القطع من البولة وهزيتها عشان أوقع الرايب الزيادة"
+          "source_evidence": "طلعت القطع من البولة وهزيتها عشان اوقع الرايب الزيادة وغطيتها كويس بخلطة الدقيق الاول",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "غمّس الفراخ في البيض وصفّي الزيادة.",
           "section": "تغليف الستربس",
           "uses_group": "خليط البيض",
           "start_seconds": 201,
-          "source_evidence": "بعدين حطيتها في البيض وغطيتها برضه بالبيض كويس"
+          "source_evidence": "بعدين حطيتها في البيض وغطيتها برضو بالبيض كويس",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "رجّعها لخلطة الكرسبي واضغط عليها عشان تتغطى كويس.",
           "section": "تغليف الستربس",
           "uses_group": "التغليف",
-          "start_seconds": 208,
-          "source_evidence": "وحطيتها في خلطة الدقيق تاني وغطيتها بيها كويس"
+          "start_seconds": 206,
+          "source_evidence": "وطلعتها من البيض... وحطيتها في خلطة الدقيق تاني",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "سيب الستربس في التلاجة نص ساعة عشان التغليفة تمسك.",
           "section": "تجهيز قبل القلي",
           "timer_min": 30,
           "start_seconds": 229,
-          "source_evidence": "هتشيلوها نص ساعة في التلاجة عشان القشرة تلزق كويس"
+          "source_evidence": "تشيلوها نص ساعة في التلاجة عشان القشرة تلزق كويس",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "سخّن الزيت على نار متوسطة واختبره بقطعة صغيرة من العجين.",
           "section": "القلي",
           "uses_group": "للقلي",
           "start_seconds": 234,
-          "source_evidence": "للقلي سخنت زيت على نار متوسطة"
+          "source_evidence": "للقلي سخنت زيت على نار متوسطة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اقلي الستربس على دفعات من غير ما تزحم الطاسة، لحد ما تستوي وتبقى دهبي.",
@@ -575,21 +637,24 @@
           "timer_max": 8,
           "uses_group": "للقلي",
           "start_seconds": 246,
-          "source_evidence": "حطيت فيه الاستربس بس من غير ما أزحم الطاسة"
+          "source_evidence": "حطيت فيه الاستربس بس من غير ما ازحم الطاسة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "طلّعها وصفّيها على شبكة عشان تفضل مقرمشة.",
           "section": "القلي",
           "uses_group": "للقلي",
           "start_seconds": 300,
-          "source_evidence": "طلعتها على شبكة عشان تصفي الزيت اللي فيها"
+          "source_evidence": "طلعتها على شبكة عشان تصفي الزيت اللي فيها وتفضل مقرمشة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "للساندوتش: حط مايونيز ومستردة على العيش، وبعدها الستربس والمخلل والخس والجبنة والطماطم.",
           "section": "الساندوتش",
           "uses_group": "مكونات الساندوتش",
           "start_seconds": 401,
-          "source_evidence": "حطيت مايونيز ومسترده على البن من تحت"
+          "source_evidence": "حطيت مايونيز ومسطردة على البن من تحت وخيار مخلل",
+          "timestamp_source": "gemini_video"
         }
       ],
       "tags": [
@@ -644,7 +709,8 @@
           "unit": "كوباية",
           "group": "العجينة",
           "start_seconds": 7,
-          "source_evidence": "حطيت كوبايتين دقيق"
+          "source_evidence": "حطيت كوبايتين دقيق",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
@@ -652,15 +718,17 @@
           "unit": "معلقة صغيرة",
           "group": "العجينة",
           "start_seconds": 9,
-          "source_evidence": "وعليهم معلقة صغيرة ملح"
+          "source_evidence": "وعليهم معلقة صغيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "خميرة فورية",
           "amount": 2,
           "unit": "معلقة صغيرة",
           "group": "العجينة",
-          "start_seconds": 11,
-          "source_evidence": "ومعلقتين صغيرين خميرة فورية"
+          "start_seconds": 10,
+          "source_evidence": "ومعلقتين صغيرين خميرة فورية",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "سكر",
@@ -669,15 +737,17 @@
           "group": "العجينة",
           "note": "قد الخميرة",
           "start_seconds": 12,
-          "source_evidence": "وقد الخميرة سكر"
+          "source_evidence": "وقد الخميرة سكر",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زيت",
           "amount": 1,
           "unit": "معلقة كبيرة",
           "group": "العجينة",
-          "start_seconds": 17,
-          "source_evidence": "حطيت معلقة كبيرة زيت"
+          "start_seconds": 16,
+          "source_evidence": "حطيت معلقة كبيرة زيت",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "مية دافية",
@@ -686,7 +756,8 @@
           "group": "العجينة",
           "note": "تتضاف بالتدريج وتكون دافية مش سخنة",
           "start_seconds": 20,
-          "source_evidence": "وزودت مية دافية مش سخنة دافية بس"
+          "source_evidence": "وزودت مية دافية",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "سميد (سيمولينا)",
@@ -694,56 +765,63 @@
           "unit": "",
           "group": "العجينة",
           "note": "دقيق بسبوسة لفرد العجينة",
-          "start_seconds": 123,
-          "source_evidence": "ده اسمه سيمولينا أو سميد اللي هو دقيق البسبوسة"
+          "start_seconds": 83,
+          "source_evidence": "ده اسمه سيمولينا أو سميد",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "مايونيز",
           "amount": 0.5,
           "unit": "كوباية",
           "group": "الصوص الأبيض",
-          "start_seconds": 150,
-          "source_evidence": "عملته بنص كوباية مايونيز"
+          "start_seconds": 109,
+          "source_evidence": "بنص كوباية مايونيز",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
           "amount": 0.25,
           "unit": "معلقة صغيرة",
           "group": "الصوص الأبيض",
-          "start_seconds": 151,
-          "source_evidence": "عليها ربع معلقة صغيرة ملح"
+          "start_seconds": 111,
+          "source_evidence": "عليها ربع معلقة صغيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": null,
           "unit": "",
           "group": "الصوص الأبيض",
-          "start_seconds": 153,
-          "source_evidence": "وفلفل أسود"
+          "start_seconds": 113,
+          "source_evidence": "وفلفل اسود",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة توم",
           "amount": null,
           "unit": "",
           "group": "الصوص الأبيض",
-          "start_seconds": 154,
-          "source_evidence": "وبودرة توم"
+          "start_seconds": 114,
+          "source_evidence": "وبودرة توم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زعتر",
           "amount": null,
           "unit": "",
           "group": "الصوص الأبيض",
-          "start_seconds": 155,
-          "source_evidence": "وأكتر شوية زعتر"
+          "start_seconds": 115,
+          "source_evidence": "زعتر",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ريحان",
           "amount": null,
           "unit": "",
           "group": "الصوص الأبيض",
-          "start_seconds": 156,
-          "source_evidence": "وريحان"
+          "start_seconds": 116,
+          "source_evidence": "وريحان",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "حليب",
@@ -751,64 +829,72 @@
           "unit": "",
           "group": "الصوص الأبيض",
           "note": "لتخفيف الصوص",
-          "start_seconds": 200,
-          "source_evidence": "زودت له شوية حليب"
+          "start_seconds": 119,
+          "source_evidence": "زودت له شوية حليب",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "معجون طماطم",
           "amount": 0.5,
           "unit": "كوباية",
           "group": "الصوص الأحمر",
-          "start_seconds": 202,
-          "source_evidence": "عملته بنص كوباية معجون طماطم"
+          "start_seconds": 121,
+          "source_evidence": "بنص كوباية معجون طماطم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ملح",
           "amount": 0.25,
           "unit": "معلقة صغيرة",
           "group": "الصوص الأحمر",
-          "start_seconds": 204,
-          "source_evidence": "عليها نفس التوابل بالظبط اللي حطيتها عالصوص الأبيض"
+          "start_seconds": 124,
+          "source_evidence": "عليها نفس التوابل بالظبط",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أسود",
           "amount": null,
           "unit": "",
           "group": "الصوص الأحمر",
-          "start_seconds": 204,
-          "source_evidence": "نفس التوابل بالظبط اللي حطيتها عالصوص الأبيض"
+          "start_seconds": 124,
+          "source_evidence": "عليها نفس التوابل بالظبط",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بودرة توم",
           "amount": null,
           "unit": "",
           "group": "الصوص الأحمر",
-          "start_seconds": 204,
-          "source_evidence": "نفس التوابل بالظبط اللي حطيتها عالصوص الأبيض"
+          "start_seconds": 124,
+          "source_evidence": "عليها نفس التوابل بالظبط",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زعتر",
           "amount": null,
           "unit": "",
           "group": "الصوص الأحمر",
-          "start_seconds": 204,
-          "source_evidence": "نفس التوابل بالظبط اللي حطيتها عالصوص الأبيض"
+          "start_seconds": 124,
+          "source_evidence": "عليها نفس التوابل بالظبط",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "ريحان",
           "amount": null,
           "unit": "",
           "group": "الصوص الأحمر",
-          "start_seconds": 204,
-          "source_evidence": "نفس التوابل بالظبط اللي حطيتها عالصوص الأبيض"
+          "start_seconds": 124,
+          "source_evidence": "عليها نفس التوابل بالظبط",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بابريكا",
           "amount": null,
           "unit": "",
           "group": "الصوص الأحمر",
-          "start_seconds": 207,
-          "source_evidence": "زودت عليهم بابريكا"
+          "start_seconds": 126,
+          "source_evidence": "زودت عليهم بابريكا",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "زيتون",
@@ -816,8 +902,9 @@
           "unit": "حبات",
           "group": "الصوص الأحمر",
           "note": "مفروم بالسكينة",
-          "start_seconds": 208,
-          "source_evidence": "وأربع زيتونات فرمتهم بالسكينة كده"
+          "start_seconds": 127,
+          "source_evidence": "واربع زتونات",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "استربس فراخ",
@@ -825,8 +912,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "مقلي ومقطع قطع صغيرة",
-          "start_seconds": 141,
-          "source_evidence": "قطعت بعد كده الاستربس حتت كده"
+          "start_seconds": 100,
+          "source_evidence": "قطعت بعد كده الاستربس",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "هوت دوج",
@@ -834,8 +922,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "مقطع قطع صغيرة",
-          "start_seconds": 145,
-          "source_evidence": "وقطعت برضو الهوت دوج نفس الكلام"
+          "start_seconds": 104,
+          "source_evidence": "وقطعت برضه الهوت دوج",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل هالابينو",
@@ -843,8 +932,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "شرائح",
-          "start_seconds": 254,
-          "source_evidence": "بحب أحط فلفل هالابينو"
+          "start_seconds": 174,
+          "source_evidence": "فلفل هلابينو",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "فلفل أخضر",
@@ -852,8 +942,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "شرائح",
-          "start_seconds": 256,
-          "source_evidence": "ومع الهوت دوج فلفل أخضر"
+          "start_seconds": 176,
+          "source_evidence": "فلفل اخضر",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "بصل",
@@ -861,8 +952,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "شرائح",
-          "start_seconds": 257,
-          "source_evidence": "وبصل"
+          "start_seconds": 177,
+          "source_evidence": "وبصل",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "طماطم",
@@ -870,16 +962,18 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "شرائح",
-          "start_seconds": 257,
-          "source_evidence": "وطماطم"
+          "start_seconds": 177,
+          "source_evidence": "وطماطم",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "جبنة موتزاريلا",
           "amount": null,
           "unit": "",
           "group": "الحشو والتقديم",
-          "start_seconds": 300,
-          "source_evidence": "محطتش غير جبنة موتزاريلا بس"
+          "start_seconds": 179,
+          "source_evidence": "جبنة موتساريلا بس",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "صوص رانش",
@@ -887,8 +981,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "للتزيين على بيتزا الاستربس",
-          "start_seconds": 310,
-          "source_evidence": "حطيت عليها رانش من فوق"
+          "start_seconds": 191,
+          "source_evidence": "حطيت عليها رانش من فوق",
+          "timestamp_source": "gemini_video"
         },
         {
           "name": "كاتشب",
@@ -896,8 +991,9 @@
           "unit": "",
           "group": "الحشو والتقديم",
           "note": "للتزيين على بيتزا الهوت دوج",
-          "start_seconds": 321,
-          "source_evidence": "لما نحط كاتشب عالبيتزا"
+          "start_seconds": 200,
+          "source_evidence": "نحط كاتشب عالبيتزا",
+          "timestamp_source": "gemini_video"
         }
       ],
       "steps": [
@@ -905,15 +1001,17 @@
           "text": "في الكبة حط الدقيق والملح والخميرة والسكر واخلطهم كويس مع بعض.",
           "section": "تجهيز العجينة",
           "uses_group": "العجينة",
-          "start_seconds": 7,
-          "source_evidence": "في كبة حطيت كوبايتين دقيق وعليهم معلقة صغيرة ملح ومعلقتين صغيرين خميرة فورية وقد الخميرة سكر وقلبت المكونات دي ببعضها بالكبة"
+          "start_seconds": 6,
+          "source_evidence": "في كبة حطيت كوبايتين دقيق وعليهم معلقة صغيرة ملح",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "شغل الكبة وضيف الزيت من الفتحة العلوية، بعدين ابدأ ضيف المية الدافية معلقة بمعلقة واستنى شوية بين كل معلقة لحد ما العجينة تتلم وتعمل كورة واحدة كبيرة.",
           "section": "تجهيز العجينة",
           "uses_group": "العجينة",
           "start_seconds": 16,
-          "source_evidence": "من الفتحة اللي فوق في الكبة دي حطيت معلقة كبيرة زيت وضربتها وزودت مية دافية... بزودها وأنا مشغل الكبة معلقة واحدة واستنى شوية... لحد ما العجينة تكون كورة واحدة كبيرة"
+          "source_evidence": "من الفتحة اللي فوق في الكبة دي حطيت معلقة كبيرة زيت",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "رش شوية دقيق على السطح ونزل العجينة واعجنها بإيدك خفيف لمدة 5 دقايق وشكلها كورة.",
@@ -922,7 +1020,8 @@
           "timer_min": 5,
           "timer_max": 5,
           "start_seconds": 45,
-          "source_evidence": "رشيت بعد كده دقيق على الورك توب ونزلت عليه كورة العجين دي... خمس دقايق بس... شكلت بعد كده العجينة على شكل كورة"
+          "source_evidence": "رشيت بعد كده دقيق على الورك توب ونزلت عليه كورة العجين دي",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "ادهن بولة بشوية زيت وحط فيها كورة العجين وادهن وشها واطراف البولة بالزيت، وغطيها وسيبها تخمر لحد ما يتضاعف حجمها.",
@@ -930,69 +1029,79 @@
           "uses_group": "العجينة",
           "timer_min": 60,
           "timer_max": 120,
-          "start_seconds": 102,
-          "source_evidence": "وحطيت زيت في بولة وغطيت كورة العجين بيه ودهنت أطراف البولة برضو بالزيت ده بعدين غطيت البولة وسبت العجينة تتخمر"
+          "start_seconds": 62,
+          "source_evidence": "وحطيت زيت في بولة وغطيت كورة العجين بيه",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "رش سميد (سيمولينا) على السطح ونزل العجينة واقسمها نصين، وكوّر كل نص وسيبهم يستريحوا متغطيين بفوطة.",
           "section": "التقسيم والراحة",
           "uses_group": "العجينة",
-          "start_seconds": 126,
-          "source_evidence": "حطيت العجينة دي وقسمتها نصين... وكل نص عملته على شكل كورة وسبت العجينة تستريح تاني"
+          "start_seconds": 81,
+          "source_evidence": "بدل ما احط دقيق على الورك توب حطيت ده... حطيت العجينة دي وقسمتها نصين",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "قطع الاستربس المقلي وقطع الهوت دوج لقطع صغيرة.",
           "section": "تجهيز الحشوات والصوصات",
           "uses_group": "الحشو والتقديم",
-          "start_seconds": 141,
-          "source_evidence": "قطعت بعد كده الاستربس حتت كده عشان أعرف أحطها عالبيتزا وقطعت برضو الهوت دوج نفس الكلام"
+          "start_seconds": 100,
+          "source_evidence": "قطعت بعد كده الاستربس حتت كده... وقطعت برضه الهوت دوج",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخلط مقادير الصوص الأبيض (المايونيز والتوابل) وخففه بشوية حليب عشان يتفرد بسهولة.",
           "section": "تجهيز الحشوات والصوصات",
           "uses_group": "الصوص الأبيض",
-          "start_seconds": 149,
-          "source_evidence": "الصوص الأبيض عملته بنص كوباية مايونيز عليها ربع معلقة صغيرة ملح وفلفل أسود وبودرة توم وأكتر شوية زعتر وريحان... زودت له شوية حليب"
+          "start_seconds": 109,
+          "source_evidence": "الصوص الأبيض عملته بنص كوباية مايونيز",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "اخلط مقادير الصوص الأحمر (معجون الطماطم والتوابل والبابريكا والزيتون المفروم).",
           "section": "تجهيز الحشوات والصوصات",
           "uses_group": "الصوص الأحمر",
-          "start_seconds": 202,
-          "source_evidence": "والصوص الأحمر عملته بنص كوباية معجون طماطم عليها نفس التوابل بالظبط... بس زودت عليهم بابريكا وأربع زيتونات فرمتهم بالسكينة"
+          "start_seconds": 121,
+          "source_evidence": "والصوص الأحمر عملته بنص كوباية معجون طماطم",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "ادهن صواني البيتزا بزيت وعفرها بالدقيق كويس من القاع والأطراف.",
           "section": "التشكيل والخبز",
-          "start_seconds": 214,
-          "source_evidence": "دهنت صواني البيتزا بالزيت وحطيت عليهم دقيق وغطيتهم بالزيت والدقيق كده من تحت ومن على الأطراف"
+          "start_seconds": 134,
+          "source_evidence": "دهنت صواني البيتزا بالزيت وحطيت عليهم دقيق",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "افرد كورة العجين بالنشابة لسمك رفيع وانقلها للصينية، وخرمها بالشوكة عشان متنفشش بزيادة.",
           "section": "التشكيل والخبز",
           "uses_group": "العجينة",
-          "start_seconds": 229,
-          "source_evidence": "فردتها بالبين دي مش بإيدي بفردها بسمك رفيع أوي... نقلته زي ما هو في الصينية وبعد ما نقلته خرمت العجينة بالشوكة"
+          "start_seconds": 148,
+          "source_evidence": "فردتها بالبين دي مش بإيدي... خرمت العجينة بالشوكة",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "وزع الصوص على العجينة، وحط فوقه قطع الهوت دوج مع الفلفل الأخضر والبصل والطماطم، أو قطع الاستربس مع الهالابينو، وحط الجبنة الموتزاريلا على الوش.",
           "section": "التشكيل والخبز",
           "uses_group": "الحشو والتقديم",
-          "start_seconds": 250,
-          "source_evidence": "الصوص الأول فوقيه التوبينجز والجبنة في الآخر، مع الاستربس بحب أحط فلفل هالابينو ومع الهوت دوج فلفل أخضر وبصل وطماطم... محطتش غير جبنة موتزاريلا بس"
+          "start_seconds": 169,
+          "source_evidence": "وبدأت احط كل حاجة، الصصوص الأول، فوقيه التوبينجز، والجبنة في الآخر",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "دخل البيتزا فرن سخن على حرارة 250 لحد ما أطرافها تتحمر والجبنة تسيح وتاخد لون.",
           "section": "التشكيل والخبز",
-          "start_seconds": 302,
-          "source_evidence": "بسيبها تستوي على درجة حرارة 250 لحد ما أطرافها تتحمر والجبنة برضو تبدأ تتحمر كده"
+          "start_seconds": 181,
+          "source_evidence": "البيتزا الرفيعة دي بسيبها تستوي على درجة حرارة 250",
+          "timestamp_source": "gemini_video"
         },
         {
           "text": "قطع البيتزا وزين بيتزا الاستربس بصوص الرانش من فوق، وبيتزا الهوت دوج بالكاتشب.",
           "section": "التشكيل والخبز",
           "uses_group": "الحشو والتقديم",
-          "start_seconds": 305,
-          "source_evidence": "البيتزا اللي بالصوص الأبيض حطيت عليها رانش من فوق... والتانية حط عليها كاتشب"
+          "start_seconds": 185,
+          "source_evidence": "تقطيع البيتزا ثم تزيينها بالرانش والكاتشب",
+          "timestamp_source": "gemini_video"
         }
       ],
       "tags": [
