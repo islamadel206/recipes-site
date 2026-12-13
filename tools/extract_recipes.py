@@ -172,7 +172,7 @@ def normalize_recipe(src,vid,url,used_ids,caption_segments=None):
         minimum,maximum = positive_int(raw.get("timer_min")),positive_int(raw.get("timer_max"))
         if minimum is not None and 0 < minimum <= 10080: step["timer_min"] = minimum
         if maximum is not None and 0 < maximum <= 10080 and (minimum is None or maximum >= minimum): step["timer_max"] = maximum
-        step.update(caption_fields(raw, caption_segments or []))
+        step.update(caption_fields(raw, caption_segments) if caption_segments else gemini_video_fields(raw))
         steps.append(step)
 
     review = [str(x).strip() for x in src.get("needs_review",[]) if str(x).strip()]

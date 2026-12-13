@@ -6,6 +6,10 @@ on:
       - timestamp-refresh.json
       - captions/*.srt
       - captions/*.vtt
+      - tools/backfill_timestamps.py
+      - tools/extract_recipes.py
+      - tools/test_gemini_timestamps.py
+      - .github/workflows/backfill-timestamps.yml
   workflow_dispatch:
     inputs:
       video_id:
@@ -37,7 +41,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           [ -n "$GEMINI_API_KEY" ] || { echo "::error::GEMINI_API_KEY secret is missing."; exit 1; }
-      - name: Re-sync timestamps from uploaded or available YouTube captions (recipe text and quantities are untouched)
+      - name: Re-sync from timestamped captions or Gemini video inspection (recipe text and quantities are untouched)
         id: align
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

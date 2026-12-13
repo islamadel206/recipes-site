@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize published recipes and pending drafts from timestamped captions."""
+"""Synchronize recipes from timestamped captions, falling back to Gemini video inspection."""
 import copy, json, os, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,8 +68,8 @@ def prompt_for(recipe, segments):
             n, item.get("group") or "-", item.get("name", ""),
             (" — " + qty) if qty else ""))
     steps = ["[%d] %s" % (n, item.get("text", "")) for n, item in enumerate(recipe.get("steps", []))]
-    return PROMPT.format(ingredients="\\n".join(ingredients),
-                         steps="\\n".join(steps),
+    return PROMPT.format(ingredients="\n".join(ingredients),
+                         steps="\n".join(steps),
                          captions=format_caption_context(segments))
 
 def collect(result, key, count, segments):
@@ -153,7 +153,7 @@ def apply(recipe, result, segments):
         "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"])
                                   if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
         "unmatched_steps": [i for i, item in enumerate(new["steps"])
-                            if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None],
+                            if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
     }
     return new, report
 
@@ -164,7 +164,7 @@ def update_timestamp_review(recipe):
     notes = [note for note in notes
              if not (isinstance(note, str) and note.startswith("فيه ") and AUTO_TIMESTAMP_NOTE in note)]
     missing = sum(1 for item in recipe.get("ingredients", []) + recipe.get("steps", [])
-                  if item.get("timestamp_source") not in ("youtube_caption","manual_verified")
+                  if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified")
                   or item.get("start_seconds") is None
                   or not str(item.get("source_evidence") or "").strip())
     if missing:
@@ -199,7 +199,7 @@ def prompt_for_gemini(recipe):
         group = item.get("group") or "-"
         ingredients.append("[%d] المجموعة=%s | %s" % (index, group, item.get("name", "")))
     steps = ["[%d] %s" % (index, item.get("text", "")) for index, item in enumerate(recipe.get("steps", []))]
-    return GEMINI_VIDEO_PROMPT.format(ingredients="\\n".join(ingredients), steps="\\n".join(steps))
+    return GEMINI_VIDEO_PROMPT.format(ingredients="\n".join(ingredients), steps="\n".join(steps))
 
 def collect_gemini(result, key, count):
     out = {}
