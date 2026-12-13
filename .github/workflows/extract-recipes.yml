@@ -2,7 +2,12 @@ name: Extract recipes into review drafts
 on:
   push:
     branches: [main]
-    paths: [links.txt]
+    paths:
+      - links.txt
+      - tools/extract_recipes.py
+      - tools/validate.py
+      - tools/approve_draft.py
+      - .github/workflows/extract-recipes.yml
   workflow_dispatch:
 permissions:
   contents: write
