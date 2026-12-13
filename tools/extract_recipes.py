@@ -207,7 +207,8 @@ def main():
         if path.name in ("failures.json","batch-report.json"): continue
         try:
             item = json.loads(path.read_text(encoding="utf-8"))
-            pending.add(str(item.get("video_id") or path.stem) if isinstance(item,dict) else path.stem)
+            if isinstance(item,dict) and item.get("status") == "pending_review":
+                pending.add(str(item.get("video_id") or path.stem))
         except Exception: continue
     failures = read_failures()
     new_drafts = skipped = attempted = 0
