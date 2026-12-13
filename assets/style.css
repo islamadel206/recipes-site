@@ -37,16 +37,19 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{widt
 .empty-state>span{font-size:2rem}.empty-state h2{font:800 1.2rem "Cairo",sans-serif;color:var(--ink);margin:8px 0}.empty-state p{margin:0}
 .footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.88rem;text-align:center}
 /* Recipe page */
-.back-link{display:inline-block;margin:22px 0 14px;color:var(--muted);font-size:.92rem}.back-link:hover,.video-source a:hover{color:var(--accent)}
+.back-link{display:inline-block;margin:22px 0 14px;color:var(--muted);font-size:.92rem}.back-link:hover{color:var(--accent)}
 .recipe-hero{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);gap:30px;align-items:center;margin-bottom:22px}
 .recipe-cover{aspect-ratio:16/10;overflow:hidden;border-radius:22px;background:var(--surface-2)}
 .recipe-cover img{width:100%;height:100%;object-fit:cover;display:block}.recipe-cover.image-unavailable{display:none}
 .recipe-heading h1{font:800 clamp(1.85rem,4vw,2.8rem)/1.35 "Cairo",sans-serif;margin:10px 0 7px;letter-spacing:-.4px}
 .recipe-heading p{color:var(--muted);font-size:1.02rem;margin:0}
 .recipe-kickers{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.difficulty{font-size:.84rem;color:var(--muted)}
-.recipe-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.action-button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:12px;padding:9px 16px;cursor:pointer;font-size:.9rem;font-weight:700}
+.recipe-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.action-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--accent);background:var(--accent);color:white;border-radius:12px;padding:9px 16px;cursor:pointer;font-size:.9rem;font-weight:700;text-decoration:none}
 .action-button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.video-action{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.video-action:hover{border-color:var(--accent);filter:brightness(.98)}
+.action-button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:3px}
 .facts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
 .fact{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:9px 14px}
 .fact>span{font-size:1.2rem;color:var(--accent)}.fact div{display:flex;flex-direction:column;line-height:1.4}
@@ -95,7 +98,6 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{widt
 .extra-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--surface-2)}
 .extra-card h3{font:700 .95rem "Cairo",sans-serif;margin:0 0 5px}.extra-card p,.extra-card ul{color:var(--muted);font-size:.85rem;margin:0;padding-right:18px}
 .extra-card ul li{margin:2px 0}.extra-card p{padding:0}
-.video-source{text-align:center;margin:24px 0 50px;font-size:.9rem;color:var(--muted)}.video-source a{color:var(--accent);font-weight:700}
 @media(max-width:900px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-layout{grid-template-columns:minmax(0,1fr)}.ingredients-panel{position:static;max-height:none;overflow:visible}.recipe-hero{gap:20px}}
 @media(max-width:620px){.wrap{width:calc(100% - 28px)}.topbar-inner{min-height:62px}.hero{padding:38px 0 23px}.hero h1{font-size:2rem}
 .library-bar{align-items:stretch;flex-direction:column}.sort-box{justify-content:space-between}.sort-box select{flex:1}
@@ -105,6 +107,6 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{widt
 .recipe-layout{gap:17px;margin-top:20px}.ingredients-panel{padding:14px}.extras-grid{grid-template-columns:minmax(0,1fr)}.fact{padding:8px 11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-@media print{.topbar,.back-link,.recipe-actions,.servings-control,.video-source,.review-notes summary{display:none!important}
+@media print{.topbar,.back-link,.recipe-actions,.servings-control,.review-notes summary{display:none!important}
 body{background:white;color:black}.recipe-layout{grid-template-columns:330px 1fr}.ingredients-panel{position:static;max-height:none;overflow:visible}
 .step-group,.ingredient-group,.extra-card{break-inside:avoid;box-shadow:none}.progress-track{display:none}}
