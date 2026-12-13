@@ -1,5 +1,6 @@
 import unittest
-from timestamp_alignment import parse_vtt
+from types import SimpleNamespace
+from timestamp_alignment import parse_vtt, _jsonrpc_result
 
 class TimestampCaptionTests(unittest.TestCase):
     def test_caption_start_is_converted_to_seek_second(self):
@@ -18,6 +19,15 @@ class TimestampCaptionTests(unittest.TestCase):
         self.assertEqual(segments[1]["start_seconds"], 125)
         self.assertEqual([item["id"] for item in segments], [0, 1])
 
+    def test_srt_comma_milliseconds_are_supported(self):
+        srt = """1
+00:00:03,250 --> 00:00:04,000
+نضيف الملح
+"""
+        segments = parse_vtt(srt)
+        self.assertEqual(segments[0]["start_seconds"], 3)
+        self.assertEqual(segments[0]["start_exact"], 3.25)
+
     def test_vtt_markup_is_removed(self):
         vtt = """WEBVTT
 
@@ -26,6 +36,15 @@ class TimestampCaptionTests(unittest.TestCase):
 """
         segments = parse_vtt(vtt)
         self.assertEqual(segments[0]["text"], "نضيف الملح")
+
+    def test_jsonrpc_response_text_is_extracted(self):
+        response = SimpleNamespace(
+            headers={"content-type":"application/json"},
+            text="",
+            raise_for_status=lambda: None,
+            json=lambda: {"result":{"content":[{"type":"text","text":"WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\nنضيف الملح"}]}}
+        )
+        self.assertIn("WEBVTT", _jsonrpc_result(response))
 
 if __name__ == "__main__":
     unittest.main()

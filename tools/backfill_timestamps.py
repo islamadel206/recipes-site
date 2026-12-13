@@ -159,8 +159,9 @@ def main():
         try:
             caption_data = fetch_caption_segments(recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id)
             segments = caption_data["segments"]
-            entry["caption_language"] = caption_data["language"]
-            entry["caption_automatic"] = caption_data["automatic"]
+            entry["caption_provider"] = caption_data.get("provider")
+            entry["caption_language"] = caption_data.get("language")
+            entry["caption_automatic"] = caption_data.get("automatic")
             response = ex.call_gemini(
                 recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id,
                 prompt_for(recipe, segments)

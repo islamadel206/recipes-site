@@ -284,9 +284,9 @@ def main():
             try:
                 caption_data = fetch_caption_segments(url)
                 caption_segments = caption_data["segments"]
-                print("تم تحميل %d مقطع ترجمة (%s%s)." % (
-                    len(caption_segments), caption_data["language"],
-                    " تلقائية" if caption_data["automatic"] else " يدوية"))
+                print("تم تحميل %d مقطع ترجمة من %s (%s)." % (
+                    len(caption_segments), caption_data.get("provider"),
+                    caption_data.get("language") or "لغة غير محددة"))
             except Exception as caption_exc:
                 caption_segments = []
                 print("تنبيه: لا توجد ترجمة مؤقتة موثوقة: " + str(caption_exc)[:220])
@@ -301,6 +301,7 @@ def main():
             envelope = {"schema_version":2,"status":"pending_review","video_id":vid,"source_url":url,
                 "model":MODEL,"created_at":now(),"timestamp_coverage":coverage,
                 "timestamp_method":"youtube_caption_segments" if caption_segments else "unavailable",
+                "caption_provider":caption_data.get("provider") if caption_data else None,
                 "caption_language":caption_data.get("language") if caption_data else None,
                 "recipes":recipes}
             print("تغطية التوقيتات: مكونات " + "/".join(map(str,coverage["ingredients"])) +
