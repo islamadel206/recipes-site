@@ -10,7 +10,7 @@ DATA = ROOT / "data" / "recipes.json"
 DRAFTS = ROOT / "drafts"
 FAILURES = DRAFTS / "failures.json"
 REPORT = DRAFTS / "batch-report.json"
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 KEY = os.environ.get("GEMINI_API_KEY", "")
 
