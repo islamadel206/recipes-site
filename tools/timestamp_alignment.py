@@ -46,7 +46,7 @@ def parse_vtt(content):
     return cues
 
 def _video_id_from_url(url):
-    match = re.search(r"(?:v=|youtu\\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", str(url or ""))
+    match = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", str(url or ""))
     return match.group(1) if match else None
 
 def fetch_local_caption_file(url):

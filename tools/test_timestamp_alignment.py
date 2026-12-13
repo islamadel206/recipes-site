@@ -1,6 +1,9 @@
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from types import SimpleNamespace
-from timestamp_alignment import parse_vtt, parse_time, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload
+from timestamp_alignment import parse_vtt, parse_time, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload, fetch_local_caption_file
 
 class TimestampCaptionTests(unittest.TestCase):
 
@@ -8,8 +11,24 @@ class TimestampCaptionTests(unittest.TestCase):
         self.assertEqual(parse_time("01:20.500"), 80.5)
         self.assertEqual(parse_time("01:20"), 80)
 
-    def test_srt_without_milliseconds_is_not_assumed(self):
-        self.assertIsNone(parse_time("00:01:20"))
+    def test_srt_without_milliseconds_is_supported(self):
+        self.assertEqual(parse_time("00:01:20"), 80)
+
+    def test_uploaded_caption_file_is_selected_by_video_id(self):
+        video_id = "skYgLpohgW8"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            captions = root / "captions"
+            captions.mkdir()
+            (captions / (video_id + ".srt")).write_text(
+                "1\n00:01:20,000 --> 00:01:21,000\nنضيف البقسماط\n",
+                encoding="utf-8"
+            )
+            with patch("timestamp_alignment.ROOT", root):
+                result = fetch_local_caption_file("https://www.youtube.com/watch?v=" + video_id)
+        self.assertEqual(result["provider"], "uploaded_caption_file")
+        self.assertEqual(result["segments"][0]["start_seconds"], 80)
+        self.assertEqual(result["segments"][0]["text"], "نضيف البقسماط")
 
     def test_caption_start_is_converted_to_seek_second(self):
         vtt = """WEBVTT
@@ -65,7 +84,7 @@ class TimestampCaptionTests(unittest.TestCase):
             headers={"content-type":"application/json"},
             text="",
             raise_for_status=lambda: None,
-            json=lambda: {"result":{"content":[{"type":"text","text":"WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\nنضيف الملح"}]}}
+            json=lambda: {"result":{"content":[{"type":"text","text":"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nنضيف الملح"}]}}
         )
         self.assertIn("WEBVTT", _jsonrpc_result(response))
 

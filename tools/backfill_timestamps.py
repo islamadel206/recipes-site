@@ -172,7 +172,7 @@ def map_recipe(recipe, url, segments):
     update_timestamp_review(updated)
     return updated, stats
 
-def event_caption_ids():
+def event_changed_paths():
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if not event_path or not Path(event_path).is_file():
         return set()
@@ -180,18 +180,14 @@ def event_caption_ids():
         event = json.loads(Path(event_path).read_text(encoding="utf-8"))
     except Exception:
         return set()
-    paths = []
+    paths = set()
     for commit in event.get("commits", []) or []:
-        paths.extend(commit.get("added", []) or [])
-        paths.extend(commit.get("modified", []) or [])
-    paths.extend(event.get("head_commit", {}).get("added", []) or [])
-    paths.extend(event.get("head_commit", {}).get("modified", []) or [])
-    found = set()
-    for path in paths:
-        match = re.fullmatch(r"captions/([A-Za-z0-9_-]{11})\\.(?:srt|vtt)", str(path), re.I)
-        if match:
-            found.add(match.group(1))
-    return found
+        paths.update(commit.get("added", []) or [])
+        paths.update(commit.get("modified", []) or [])
+    head_commit = event.get("head_commit") or {}
+    paths.update(head_commit.get("added", []) or [])
+    paths.update(head_commit.get("modified", []) or [])
+    return {str(path) for path in paths}
 
 def requested_ids():
     args = sys.argv[1:]
@@ -200,9 +196,18 @@ def requested_ids():
     env_id = os.environ.get("VIDEO_ID", "").strip()
     if env_id:
         return {env_id}
-    caption_ids = event_caption_ids()
+    if os.environ.get("GITHUB_EVENT_NAME") != "push":
+        return set()
+
+    changed_paths = event_changed_paths()
+    caption_ids = set()
+    for path in changed_paths:
+        match = re.fullmatch(r"captions/([A-Za-z0-9_-]{11})\.(?:srt|vtt)", path, re.I)
+        if match:
+            caption_ids.add(match.group(1))
+
     refresh_ids = set()
-    if os.environ.get("GITHUB_EVENT_NAME") == "push":
+    if "timestamp-refresh.json" in changed_paths:
         request_file = ROOT / "timestamp-refresh.json"
         if request_file.exists():
             try:
@@ -299,6 +304,12 @@ def main():
                 entry.get("steps_matched", 0), entry.get("steps_total", 0)))
         if draft_changed:
             draft["recipes"] = recipes
+            ingredient_items = [item for recipe in recipes for item in recipe.get("ingredients", [])]
+            step_items = [item for recipe in recipes for item in recipe.get("steps", [])]
+            draft["timestamp_coverage"] = {
+                "ingredients": [sum(1 for item in ingredient_items if item.get("timestamp_source") in ("youtube_caption","manual_verified") and item.get("start_seconds") is not None), len(ingredient_items)],
+                "steps": [sum(1 for item in step_items if item.get("timestamp_source") in ("youtube_caption","manual_verified") and item.get("start_seconds") is not None), len(step_items)]
+            }
             draft["timestamp_method"] = "uploaded_caption_file_or_caption_provider"
             draft["timestamp_synced_at"] = now()
             draft_path.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
