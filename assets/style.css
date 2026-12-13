@@ -203,3 +203,73 @@ body{background:#fff;color:#111;font-size:12pt}.wrap{width:100%;max-width:none}
 .step-group,.ingredient-group,.extra-card,.recipe-hero{break-inside:avoid;box-shadow:none}
 .progress-track{display:none}.review-notes{display:block}
 }
+
+
+/* الهوية اللونية الجديدة: طماطم، قهوة، كريمي، ولمسة زعفران */
+:root{
+  --bg:#f6f0e7;
+  --surface:#fffcf7;
+  --surface-2:#eee4d8;
+  --ink:#2d211b;
+  --muted:#7a6a5f;
+  --line:#e4d6c8;
+  --accent:#a63f32;
+  --accent-strong:#812f27;
+  --accent-soft:#f4e3dc;
+  --warm:#c18a3c;
+  --green:#557a5d;
+  --shadow:0 12px 30px rgba(62,39,27,.075);
+  --shadow-hover:0 18px 38px rgba(62,39,27,.14);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#181310;
+    --surface:#251d19;
+    --surface-2:#332720;
+    --ink:#f8efe6;
+    --muted:#c1aea0;
+    --line:#49382e;
+    --accent:#ed8068;
+    --accent-strong:#ff9a80;
+    --accent-soft:#432820;
+    --warm:#e4b667;
+    --green:#8fbd91;
+    --shadow:0 12px 30px rgba(0,0,0,.25);
+    --shadow-hover:0 18px 38px rgba(0,0,0,.38);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#181310;--surface:#251d19;--surface-2:#332720;--ink:#f8efe6;--muted:#c1aea0;
+  --line:#49382e;--accent:#ed8068;--accent-strong:#ff9a80;--accent-soft:#432820;--warm:#e4b667;
+  --green:#8fbd91;--shadow:0 12px 30px rgba(0,0,0,.25);--shadow-hover:0 18px 38px rgba(0,0,0,.38);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+
+/* فصل واضح بين اللوجو والتحكم في الوضع */
+.topbar{background:color-mix(in srgb,var(--surface) 94%,transparent);border-bottom-color:var(--line)}
+.topbar-inner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  justify-content:initial;
+  gap:clamp(28px,7vw,104px);
+  width:100%;
+  min-height:70px;
+}
+.topbar-inner .brand{justify-self:start;white-space:nowrap}
+.topbar-inner .theme-toggle{
+  justify-self:end;
+  min-width:112px;
+  min-height:42px;
+  border-color:var(--line);
+  background:var(--surface-2);
+  color:var(--ink);
+  box-shadow:0 2px 7px rgba(45,33,27,.05);
+}
+.topbar-inner .theme-toggle:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.topbar-inner .brand:before{background:var(--warm)}
+@media(max-width:620px){
+  .topbar-inner{min-height:64px;gap:22px}
+  .topbar-inner .theme-toggle{min-width:104px;padding-inline:11px;font-size:.82rem}
+}
