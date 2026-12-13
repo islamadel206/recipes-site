@@ -50,6 +50,9 @@
     return duration(lo) + " إلى " + duration(hi);
   }
   const thumbnail = (r) => r.video_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(r.video_id) + "/hqdefault.jpg" : "";
+  const clock = (sec) => { const t = Math.max(0, Math.floor(sec)); const m = Math.floor(t / 60), x = t % 60; return ar(m,0) + ":" + (x < 10 ? "٠" : "") + ar(x,0); };
+  const seekButton = (r, seconds, label) => r.video_id && num(seconds) != null
+    ? '<button type="button" class="source-time" data-seek="' + Math.floor(seconds) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(seconds) + "</bdi></button>" : "";
   const timeLink = (r, seconds) => r.video_id && num(seconds) != null
     ? "https://www.youtube.com/watch?v=" + encodeURIComponent(r.video_id) + "&t=" + Math.floor(seconds) + "s" : "";
 
@@ -172,6 +175,83 @@
   if (recipe.summary) { setMeta("name", "description", recipe.summary); setMeta("property", "og:description", recipe.summary); }
   setMeta("property", "og:title", recipe.title);
   if (thumbnail(recipe)) setMeta("property", "og:image", thumbnail(recipe));
+  // مشغّل فيديو عايم في نفس الصفحة: الضغط على أي توقيت بينقل الفيديو لنفس اللحظة ويشغّله
+  let player = null, apiPromise = null, pendingSeek = null, dock = null;
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (apiPromise) return apiPromise;
+    apiPromise = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (typeof previous === "function") previous(); resolve(); };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      const fail = () => { apiPromise = null; reject(new Error("youtube api blocked")); };
+      script.onerror = fail;
+      setTimeout(() => { if (!(window.YT && window.YT.Player)) fail(); }, 8000); // لو اتحجب بصمت
+      document.head.appendChild(script);
+    });
+    return apiPromise;
+  }
+  function buildDock() {
+    if (dock) return dock;
+    dock = document.createElement("aside");
+    dock.id = "video-dock";
+    dock.setAttribute("aria-label", "فيديو الوصفة");
+    dock.innerHTML = '<div class="dock-head"><strong>' + esc(recipe.title) + '</strong><span class="dock-actions">' +
+      '<a class="dock-link" href="' + esc("https://www.youtube.com/watch?v=" + encodeURIComponent(recipe.video_id)) + '" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>' +
+      '<button type="button" id="dock-min" aria-label="تصغير الفيديو" title="تصغير">–</button>' +
+      '<button type="button" id="dock-close" aria-label="إغلاق الفيديو" title="إغلاق">×</button></span></div>' +
+      '<div class="dock-body"><div id="yt-player"></div></div>';
+    document.body.appendChild(dock);
+    dock.querySelector("#dock-min").addEventListener("click", () => {
+      const minimized = dock.classList.toggle("min");
+      document.body.classList.toggle("dock-min", minimized);
+    });
+    dock.querySelector("#dock-close").addEventListener("click", () => {
+      try { if (player && player.pauseVideo) player.pauseVideo(); } catch (_) {}
+      dock.hidden = true;
+      document.body.classList.remove("has-dock", "dock-min");
+    });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && dock && !dock.hidden) dock.querySelector("#dock-close").click(); });
+    return dock;
+  }
+  function openVideo(seconds, side) {
+    if (!recipe.video_id) return;
+    const box = buildDock();
+    if (side) box.dataset.side = side;
+    box.hidden = false;
+    box.classList.remove("min");
+    document.body.classList.remove("dock-min");
+    document.body.classList.add("has-dock");
+    if (seconds != null) pendingSeek = seconds;
+    if (player && player.seekTo) {
+      if (pendingSeek != null) player.seekTo(pendingSeek, true);
+      player.playVideo();
+      pendingSeek = null;
+      return;
+    }
+    loadYouTubeApi().then(() => {
+      if (player) return; // اتنشأ قبل كده وبيجهز، وpendingSeek هيتنفذ في onReady
+      player = new window.YT.Player("yt-player", {
+        videoId: recipe.video_id,
+        host: "https://www.youtube-nocookie.com",
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, start: Math.floor(pendingSeek || 0) },
+        events: {
+          onReady: (event) => {
+            if (pendingSeek != null) event.target.seekTo(pendingSeek, true);
+            event.target.playVideo();
+            pendingSeek = null;
+          }
+        }
+      });
+    }).catch(() => {
+      // مشغّل يوتيوب مش متاح (حاجب إعلانات مثلًا): نفتح الفيديو في تبويب كحل أخير
+      box.hidden = true;
+      document.body.classList.remove("has-dock");
+      window.open(timeLink(recipe, pendingSeek || 0) || recipe.source_url, "_blank", "noopener");
+    });
+  }
+
   const baseServings = num(recipe.servings);
   let servings = baseServings;
   const canScale = baseServings != null && baseServings > 0;
@@ -214,8 +294,7 @@
       '<article class="ingredient-group"><header><h3>' + esc(group) + '</h3><span>' + counted(items.length, F_ING) + "</span></header><ul>" +
       items.map((item) => {
         const amount = item.amount == null ? "" : amountText(item.amount * factor) + (item.unit ? " " : "");
-        const source = timeLink(recipe,item.start_seconds);
-        const detail = source ? '<a class="source-time" href="' + esc(source) + '" target="_blank" rel="noopener">مصدر الكمية ↗</a>' : "";
+        const detail = seekButton(recipe,item.start_seconds,"شوف الكمية");
         const note = item.note ? '<small class="ingredient-note">' + esc(item.note) + "</small>" : "";
         return '<li><div class="ingredient-label"><span>' + esc(item.name) + "</span>" + note + detail + "</div>" +
           '<strong class="ingredient-amount">' + esc(amount + (item.unit || "")) + "</strong></li>";
@@ -254,14 +333,14 @@
       const timer = num(step.timer_min) == null ? "" :
         (num(step.timer_max) != null && step.timer_max !== step.timer_min
           ? durationRange(step.timer_min, step.timer_max) : duration(step.timer_min));
-      const link = timeLink(recipe,step.start_seconds);
+      const link = seekButton(recipe,step.start_seconds,"شوف الخطوة");
       const group = step.uses_group ? '<span class="used-group">استخدم: ' + esc(step.uses_group) + "</span>" : "";
       return '<li class="recipe-step ' + (checked ? "done" : "") + '" data-step="' + step.index +
         '" tabindex="0" role="checkbox" aria-checked="' + checked + '"><span class="step-number">' +
         (checked ? "✓" : ar(visibleNumber,0)) + '</span><div class="step-copy">' + group +
         '<span class="step-text">' + esc(step.text) + "</span>" +
         (timer ? '<small class="step-timer">⏱ ' + esc(timer) + "</small>" : "") +
-        (link ? '<a class="source-time" href="' + esc(link) + '" target="_blank" rel="noopener">شوف الخطوة في الفيديو ↗</a>' : "") +
+        link +
         "</div></li>";
     };
 
@@ -314,7 +393,8 @@
         "</div><h1>" + esc(recipe.title) + "</h1><p>" + esc(recipe.summary || "") + "</p>" +
         ((recipe.tags || []).length ? '<div class="mini-tags">' + recipe.tags.slice(0,4).map((x) => "<span>#" + esc(x) + "</span>").join("") + "</div>" : "") +
         '<div class="recipe-actions">' +
-          (recipe.source_url ? '<a class="action-button video-action" href="' + esc(recipe.source_url) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> مشاهدة الفيديو</a>' : "") +
+          (recipe.video_id ? '<button type="button" class="action-button video-action" data-seek="resume"><span aria-hidden="true">▶</span> مشاهدة الفيديو</button>'
+            : recipe.source_url ? '<a class="action-button video-action" href="' + esc(recipe.source_url) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> مشاهدة الفيديو</a>' : "") +
           '<button type="button" class="action-button" id="print">طباعة الوصفة</button>' +
           '<button type="button" class="action-button secondary" id="share">مشاركة</button></div></div>' +
       "</section>" + factsHTML() +
@@ -346,7 +426,13 @@
         if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
       });
     });
-    root.querySelectorAll(".source-time").forEach((link) => link.addEventListener("click",(event) => event.stopPropagation()));
+    root.querySelectorAll("[data-seek]").forEach((button) => button.addEventListener("click",(event) => {
+      event.stopPropagation();
+      const value = button.dataset.seek;
+      // الدوك بيظهر في الجانب المقابل للمكان اللي بتقرأ فيه (المقادير يمين، الخطوات شمال)
+      const side = button.closest(".ingredients-panel") ? "left" : button.closest(".instructions-panel") ? "right" : null;
+      openVideo(value === "resume" ? null : Number(value), side);
+    }));
     root.querySelectorAll(".tab").forEach((button) => button.addEventListener("click",() => {
       selected[button.dataset.choice] = button.dataset.option;
       draw();

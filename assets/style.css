@@ -106,7 +106,8 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{tou
 .ingredient-group li:last-child{border-bottom:0}.ingredient-label{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ingredient-note{color:var(--muted);font-size:.73rem;line-height:1.45}
 .ingredient-amount{white-space:nowrap;color:var(--accent);font-size:.83rem;font-weight:800}
-.source-time{width:max-content;color:var(--accent);font-size:.71rem;text-decoration:underline;text-underline-offset:3px}
+.source-time{width:max-content;max-width:100%;display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 .72rem "Tajawal",sans-serif;cursor:pointer;line-height:1.5;transition:background .15s,border-color .15s}
+.source-time:hover{border-color:var(--accent)}.source-time:focus-visible{outline:3px solid color-mix(in srgb,var(--warm) 55%,transparent);outline-offset:2px}
 .step-group{border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:12px 15px 5px;margin-bottom:10px}
 .step-group.choice-group{border-color:color-mix(in srgb,var(--warm) 52%,var(--line))}
 .step-group-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
@@ -276,3 +277,22 @@ body{background:#fff;color:#111;font-size:12pt}.wrap{width:100%;max-width:none}
 
 /* كارت أخير فردي ياخد العرض كله بدل ما يسيب فراغ */
 .extras-grid>:last-child:nth-child(odd){grid-column:1/-1}
+
+/* ===== مشغّل الفيديو العايم ===== */
+#video-dock{position:fixed;left:16px;bottom:16px;width:min(390px,calc(100vw - 32px));z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);overflow:hidden}
+#video-dock[hidden]{display:none}
+.dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+.dock-head strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 .85rem "Cairo",sans-serif}
+.dock-actions{display:flex;gap:6px;align-items:center;flex:none}
+.dock-actions button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font-size:1rem;line-height:1}
+.dock-actions button:hover{border-color:var(--accent)}
+.dock-link{font-size:.75rem;color:var(--muted);text-decoration:none;white-space:nowrap}.dock-link:hover{color:var(--accent)}
+.dock-body{aspect-ratio:16/9;background:#000}
+.dock-body iframe,.dock-body #yt-player{width:100%;height:100%;display:block;border:0}
+#video-dock.min .dock-body{display:none}
+body.has-dock{padding-bottom:270px}body.has-dock.dock-min{padding-bottom:70px}
+@media(max-width:620px){#video-dock{left:8px;right:8px;bottom:8px;width:auto}body.has-dock{padding-bottom:260px}body.has-dock.dock-min{padding-bottom:64px}}
+@media print{#video-dock{display:none!important}body.has-dock{padding-bottom:0}.source-time{display:none}}
+
+.source-time .clock{font-weight:800;padding-inline-start:6px;margin-inline-start:2px;border-inline-start:1px solid color-mix(in srgb,var(--accent) 35%,transparent);letter-spacing:.3px}
+@media(min-width:981px){#video-dock[data-side="right"]{left:auto;right:16px}}
