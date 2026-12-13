@@ -108,14 +108,14 @@ def apply(recipe, result, segments):
 
     # Preserve manually verified and original Gemini extraction timestamps.
     # A source-timed caption match can replace these below.
-    preserved = ("manual_verified", "gemini_video")
+    preserved = ("manual_verified", "gemini_video", "youtube_caption")
     for item in new["ingredients"] + new["steps"]:
         if item.get("timestamp_source") not in preserved:
             clear_timestamp(item)
 
     matched_ingredients = 0
     for index, item in enumerate(new["ingredients"]):
-        if item.get("timestamp_source") in ("manual_verified", "gemini_video") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+        if item.get("timestamp_source") in ("manual_verified", "gemini_video", "youtube_caption") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
             matched_ingredients += 1
         elif set_segment(item, ingredients_map.get(index), segments):
             matched_ingredients += 1

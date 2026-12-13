@@ -6,6 +6,8 @@ on:
       - tools/timestamp_alignment.py
       - tools/backfill_timestamps.py
       - tools/test_timestamp_alignment.py
+      - tools/test_gemini_timestamp_preservation.py
+      - data/recipes.json
       - .github/workflows/backfill-timestamps.yml
       - .github/workflows/test-timestamp-alignment.yml
   workflow_dispatch:
@@ -22,4 +24,4 @@ jobs:
       - name: Check Python syntax
         run: python3 -m py_compile tools/timestamp_alignment.py tools/backfill_timestamps.py tools/extract_recipes.py tools/validate.py
       - name: Test caption parsing and local subtitle matching
-        run: python3 -m unittest discover -s tools -p "test_timestamp_alignment.py" -v
+        run: python3 -m unittest discover -s tools -p "test_*.py" -v

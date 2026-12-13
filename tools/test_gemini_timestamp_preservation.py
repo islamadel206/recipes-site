@@ -38,6 +38,29 @@ class GeminiTimestampPreservationTests(unittest.TestCase):
         self.assertEqual(stats["unmatched_ingredients"], [])
         self.assertEqual(stats["unmatched_steps"], [])
 
+    def test_caption_pass_keeps_existing_youtube_caption_when_no_new_cues(self):
+        recipe = {
+            "ingredients": [{
+                "name": "دقيق",
+                "start_seconds": 64,
+                "timestamp_source": "youtube_caption",
+                "source_evidence": "جبت طبقين حطيت في طبق كوباية دقيق"
+            }],
+            "steps": [{
+                "text": "اخلط خليط التغليف",
+                "start_seconds": 97,
+                "timestamp_source": "youtube_caption",
+                "source_evidence": "قلبت الخلطة دي كويس"
+            }]
+        }
+        updated, stats = apply(recipe, {"ingredients": [], "steps": []}, [])
+        self.assertEqual(updated["ingredients"][0]["start_seconds"], 64)
+        self.assertEqual(updated["steps"][0]["start_seconds"], 97)
+        self.assertEqual(updated["ingredients"][0]["timestamp_source"], "youtube_caption")
+        self.assertEqual(updated["steps"][0]["timestamp_source"], "youtube_caption")
+        self.assertEqual(stats["unmatched_ingredients"], [])
+        self.assertEqual(stats["unmatched_steps"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

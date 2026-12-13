@@ -1,4 +1,5 @@
 import unittest
+import json
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -92,6 +93,28 @@ class TimestampCaptionTests(unittest.TestCase):
             json=lambda: {"result":{"content":[{"type":"text","text":"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nنضيف الملح"}]}}
         )
         self.assertIn("WEBVTT", _jsonrpc_result(response))
+
+    def test_published_coating_timestamps_follow_timed_transcript_markers(self):
+        root = Path(__file__).resolve().parent.parent
+        data = json.loads((root / "data" / "recipes.json").read_text(encoding="utf-8"))
+        recipes = {recipe["id"]: recipe for recipe in data["recipes"]}
+
+        pane = recipes["crispy-chicken-pane"]
+        pane_coating = [item for item in pane["ingredients"] if item.get("group") == "التغليف"]
+        self.assertEqual([item["start_seconds"] for item in pane_coating], [78, 78, 78, 78, 78, 78, 78, 94])
+        self.assertTrue(all(item["timestamp_source"] == "youtube_caption" for item in pane_coating))
+        self.assertEqual([step["start_seconds"] for step in pane["steps"][3:7]], [61, 94, 94, 112])
+
+        strips = recipes["crispy-chicken-strips"]
+        strips_coating = [item for item in strips["ingredients"] if item.get("group") == "التغليف"]
+        self.assertEqual([item["start_seconds"] for item in strips_coating], [64, 80, 80, 80, 80, 80, 80, 97])
+        self.assertTrue(all(item["timestamp_source"] == "youtube_caption" for item in strips_coating))
+        egg_items = [item for item in strips["ingredients"] if item.get("group") == "خليط البيض"]
+        self.assertEqual([item["start_seconds"] for item in egg_items], [97, 97])
+        self.assertEqual([step["start_seconds"] for step in strips["steps"][2:9]], [64, 97, 97, 113, 113, 130, 147])
+        for recipe in (pane, strips):
+            times = [step["start_seconds"] for step in recipe["steps"]]
+            self.assertEqual(times, sorted(times))
 
 if __name__ == "__main__":
     unittest.main()
