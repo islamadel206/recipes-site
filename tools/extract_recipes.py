@@ -212,6 +212,22 @@ def main():
                 pending.add(str(item.get("video_id") or path.stem))
         except Exception: continue
     failures = read_failures()
+    # لا تترك فشلًا قديمًا عالقًا بعد حذف الرابط أو تصحيحه في links.txt.
+    active_video_ids = {video_id(url) for url in links if video_id(url)}
+    for failure_key, record in list(failures.items()):
+        if failure_key.startswith("invalid-"):
+            try:
+                position = int(failure_key.split("-", 1)[1]) - 1
+            except ValueError:
+                position = -1
+            still_invalid = 0 <= position < len(links) and video_id(links[position]) is None
+            if not still_invalid:
+                failures.pop(failure_key, None)
+        else:
+            failed_video_id = record.get("video_id") if isinstance(record, dict) else None
+            failed_video_id = failed_video_id or failure_key
+            if failed_video_id not in active_video_ids:
+                failures.pop(failure_key, None)
     new_drafts = skipped = attempted = 0
     used_ids = {r.get("id") for r in data.get("recipes",[])}
     for index,url in enumerate(links,1):
