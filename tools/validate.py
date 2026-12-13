@@ -11,6 +11,16 @@ ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 def is_number(value):
     return isinstance(value,(int,float)) and not isinstance(value,bool)
 
+def timestamp_warning(recipe,label):
+    """تنبيه (مش خطأ): وصفة من فيديو وفيها مكونات/خطوات من غير توقيت."""
+    if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
+    ing = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
+    stp = [x for x in recipe.get("steps",[]) if isinstance(x,dict)]
+    mi = sum(1 for i in ing if i.get("start_seconds") is None)
+    ms = sum(1 for x in stp if x.get("start_seconds") is None)
+    if mi or ms: return label + ": من غير توقيت: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
+    return None
+
 def validate_recipe(recipe,label,errors):
     if not isinstance(recipe,dict):
         errors.append(label + ": الوصفة يجب أن تكون كائن JSON"); return
@@ -78,7 +88,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--include-drafts",action="store_true")
     args = parser.parse_args()
-    errors = []
+    errors = []; warnings = []
     try: data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     except Exception as exc: sys.exit("تعذر قراءة ملف الوصفات: " + str(exc))
     if not isinstance(data,dict) or not isinstance(data.get("recipes"),list): sys.exit("صيغة recipes.json غير صالحة")
@@ -87,6 +97,8 @@ def main():
     for n,recipe in enumerate(data["recipes"],1):
         rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
         validate_recipe(recipe,"منشور #" + str(n) + " (" + rid + ")",errors)
+        w = timestamp_warning(recipe,"منشور (" + rid + ")")
+        if w: warnings.append(w)
         if rid in seen: errors.append(rid + ": id مكرر في المكتبة المنشورة")
         seen.add(rid)
 
@@ -107,11 +119,14 @@ def main():
             for n,recipe in enumerate(recipes,1):
                 rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
                 validate_recipe(recipe,"مسودة " + path.name + " #" + str(n),errors)
+                w = timestamp_warning(recipe,"مسودة " + path.name + " (" + rid + ")")
+                if w: warnings.append(w)
                 if rid in local: errors.append(path.name + ": id مكرر داخل المسودة " + rid)
                 local.add(rid)
             draft_total += len(recipes)
     if errors:
         print("\n".join(errors)); sys.exit(1)
+    for w in warnings: print("تنبيه — " + w)
     print("OK — " + str(len(data["recipes"])) + " وصفة منشورة سليمة" +
         ("، و" + str(draft_total) + " وصفة مسودة سليمة" if args.include_drafts else ""))
 

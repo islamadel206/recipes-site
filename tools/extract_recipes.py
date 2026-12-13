@@ -36,7 +36,7 @@ PROMPT = """حلّل فيديو الطبخ والصوت والنص الظاهر 
 - استخدم uses_group لربط الخطوة باسم مجموعة المقادير كما هو مكتوب حرفيًا في group، ولا تخترع اسم مجموعة غير موجود.
 - لا تخمّن مقدارًا أو وحدة أو مكوّنًا أو زمنًا أو عدد حصص. إن لم يذكر الفيديو التحضير أو الطهي أو الحصص صراحة فالقيمة null؛ لا تقدّرها.
 - المقدار غير المؤكد amount=null مع بيان سبب الالتباس في needs_review. لا تحوّل حسب الذوق/الحاجة إلى رقم.
-- start_seconds موضع بداية ذكر المعلومة داخل الفيديو بالثواني. لا تخمّن أي موضع؛ اتركه null إذا لم تعرفه بثقة.
+- start_seconds إلزامي لكل مكوّن ولكل خطوة: عدد صحيح بالثواني من بداية الفيديو عند اللحظة التي يبدأ فيها المتحدث أو الشاشة بذكر هذا المكوّن بكميته أو هذه الخطوة. المكوّن المتكرر في أكثر من مجموعة (مثل الملح) له توقيته الخاص في كل مجموعة. توقيتات الخطوات متصاعدة مع ترتيب الفيديو. لا تخمّن: اتركه null فقط لو العنصر غير مذكور فعليًا في الفيديو.
 - source_evidence مقتطف قصير حقيقي من كلام/كتابة الفيديو يؤيد المعلومة، لا تخترع اقتباسًا.
 - timer_min/max فقط عند وجود وقت صريح. احتفظ بالوحدات والكميات كما وردت، ولا تحوّلها.
 - رتّب الخطوات مثل الفيديو. استخدم choice وoption للبدائل الحقيقية فقط.
@@ -51,10 +51,10 @@ def video_id(url):
     match = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url)
     return match.group(1) if match else None
 
-def call_gemini(url):
+def call_gemini(url, prompt=None):
     if not KEY:
         raise RuntimeError("GEMINI_API_KEY غير موجود")
-    body = {"model": MODEL, "input": [{"type":"text","text":PROMPT},{"type":"video","uri":url}]}
+    body = {"model": MODEL, "input": [{"type":"text","text":prompt or PROMPT},{"type":"video","uri":url}]}
     last_error = None
     for attempt in range(4):
         try:
@@ -171,6 +171,13 @@ def normalize_recipe(src,vid,url,used_ids):
     if not ingredients or not steps: raise ValueError("الوصفة لا تحتوي على مقادير وخطوات")
     return recipe
 
+def timestamp_coverage(recipes):
+    """كم مكوّن/خطوة له توقيت في الفيديو (للتقارير والتنبيه)."""
+    ing = [i for r in recipes for i in r.get("ingredients",[])]
+    stp = [x for r in recipes for x in r.get("steps",[])]
+    return {"ingredients":[sum(1 for i in ing if i.get("start_seconds") is not None),len(ing)],
+            "steps":[sum(1 for x in stp if x.get("start_seconds") is not None),len(stp)]}
+
 def read_failures():
     if not FAILURES.exists(): return {}
     try: raw = json.loads(FAILURES.read_text(encoding="utf-8"))
@@ -258,8 +265,11 @@ def main():
             items = parsed.get("recipes",[])
             if not isinstance(items,list) or not items: raise ValueError(str(parsed.get("error") or "لم يتم العثور على وصفة"))
             recipes = [normalize_recipe(item,vid,url,used_ids) for item in items]
+            coverage = timestamp_coverage(recipes)
             envelope = {"schema_version":2,"status":"pending_review","video_id":vid,"source_url":url,
-                "model":MODEL,"created_at":now(),"recipes":recipes}
+                "model":MODEL,"created_at":now(),"timestamp_coverage":coverage,"recipes":recipes}
+            print("تغطية التوقيتات: مكونات " + "/".join(map(str,coverage["ingredients"])) +
+                  "، خطوات " + "/".join(map(str,coverage["steps"])))
             (DRAFTS / (vid + ".json")).write_text(json.dumps(envelope,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
             failures.pop(vid,None); pending.add(vid); new_drafts += 1
             print("تم إنشاء مسودة للمراجعة: " + str(len(recipes)) + " وصفة")
