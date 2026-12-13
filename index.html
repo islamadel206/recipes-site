@@ -3,31 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مطبخنا | مكتبة وصفات الطبخ</title>
-<meta name="description" content="مكتبة وصفات طبخ عربية بمقادير موثقة وخطوات مرتبة وروابط مباشرة إلى مصدر كل وصفة.">
-<meta name="theme-color" content="#fbf6ee">
+<title>مطبخنا | وصفاتك المفضلة</title>
+<meta name="description" content="مكتبة وصفاتك الشخصية، بخطوات بسيطة ومقادير واضحة.">
+<meta name="theme-color" content="#f7f3ec">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍳%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="مطبخنا | مكتبة وصفات الطبخ"><meta property="og:description" content="وصفات بمقادير موثقة وخطوات واضحة.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html" data-site-name>مطبخنا</a><button class="theme-toggle" id="theme-toggle" type="button">☾ الوضع الداكن</button></div></header>
+<header class="topbar"><div class="wrap topbar-inner">
+  <a class="brand" href="index.html" data-site-name>مطبخنا</a>
+  <button class="theme-toggle" id="theme-toggle" type="button">☾ ليلي</button>
+</div></header>
 <main class="wrap">
-  <section class="hero"><span class="eyebrow">مكتبتك الشخصية</span><h1 data-site-tagline>وصفات بمقادير موثقة وخطوات مرتبة</h1>
-    <p>ابحث باسم الأكلة أو أحد مكوناتها، وافتح الوصفة لمشاهدة المقادير والتفاصيل ومصدرها.</p></section>
-  <section class="library-tools" aria-label="البحث والتصفية">
-    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="ابحث عن وصفة أو مكوّن..." aria-label="البحث عن وصفة"></div>
-    <label class="sort-wrap">ترتيب حسب<select id="sort" aria-label="ترتيب الوصفات">
-      <option value="title">الاسم</option><option value="category">التصنيف</option><option value="duration">الوقت الموثق</option>
-    </select></label>
+  <section class="hero">
+    <span class="eyebrow">أهلاً بيك في مطبخنا</span>
+    <h1 data-site-tagline>كل وصفاتك في مكان واحد</h1>
+    <p>اختار أكلة، شوف مقاديرها، وامشي في الخطوات واحدة واحدة من غير دوشة.</p>
   </section>
-  <div id="chips" class="chips" role="group" aria-label="تصنيفات الوصفات"></div>
+  <section class="library-bar" aria-label="البحث والترتيب">
+    <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="بتدور على إيه؟ أو اكتب مكوّن..." aria-label="ابحث عن وصفة">
+    </label>
+    <label class="sort-box">ترتيب
+      <select id="sort" aria-label="ترتيب الوصفات">
+        <option value="title">الاسم</option><option value="category">التصنيف</option><option value="duration">الوقت</option>
+      </select>
+    </label>
+  </section>
+  <nav id="chips" class="categories" role="group" aria-label="تصنيفات الوصفات"></nav>
   <div class="list-heading"><h2>كل الوصفات</h2><span id="recipe-count" class="count"></span></div>
-  <div id="list" class="grid" aria-live="polite"></div>
+  <section id="list" class="recipe-grid" aria-live="polite"></section>
 </main>
-<footer><div class="wrap"><span data-site-name>مطبخنا</span> · مكتبة شخصية للوصفات</div></footer>
+<footer class="footer"><div class="wrap"><span data-site-name>مطبخنا</span> · وصفات على مزاجك</div></footer>
 <script src="assets/app.js"></script>
 </body></html>

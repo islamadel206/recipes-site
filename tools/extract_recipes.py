@@ -23,7 +23,7 @@ PROMPT = """حلّل فيديو الطبخ والصوت والنص الظاهر 
   "equipment":[],
   "ingredients":[{"group":"المجموعة","name":"المكون","amount":null,"unit":"الوحدة كما قيلت","note":"",
    "start_seconds":null,"source_evidence":""}],
-  "steps":[{"section":"المرحلة","text":"الخطوة بالترتيب","timer_min":null,"timer_max":null,
+  "steps":[{"section":"المرحلة","text":"الخطوة بالترتيب","uses_group":"اسم مجموعة المقادير المستخدمة كما هي، أو اتركه فارغًا","timer_min":null,"timer_max":null,
    "start_seconds":null,"source_evidence":"","choice":"","option":""}],
   "tips":[],"variations":[],"storage":"","serving_tip":"","needs_review":[]
  }],
@@ -31,6 +31,9 @@ PROMPT = """حلّل فيديو الطبخ والصوت والنص الظاهر 
 }
 
 قواعد صارمة:
+- اكتب باللهجة المصرية الطبيعية البسيطة، بجمل قصيرة ومباشرة، من غير فصحى رسمية أو حشو.
+- لا تكرر مكونات التتبيلة أو الخلطة في كل خطوة. اذكرها مرة في المقادير، وبعدها قل مثلًا: "ضيف الفراخ للتتبيلة اللي جهزناها".
+- استخدم uses_group لربط الخطوة باسم مجموعة المقادير كما هو مكتوب حرفيًا في group، ولا تخترع اسم مجموعة غير موجود.
 - لا تخمّن مقدارًا أو وحدة أو مكوّنًا أو زمنًا أو عدد حصص. إن لم يذكر الفيديو التحضير أو الطهي أو الحصص صراحة فالقيمة null؛ لا تقدّرها.
 - المقدار غير المؤكد amount=null مع بيان سبب الالتباس في needs_review. لا تحوّل حسب الذوق/الحاجة إلى رقم.
 - start_seconds موضع بداية ذكر المعلومة داخل الفيديو بالثواني. لا تخمّن أي موضع؛ اتركه null إذا لم تعرفه بثقة.
@@ -136,7 +139,7 @@ def normalize_recipe(src,vid,url,used_ids):
         else: text,raw = str(raw or "").strip(),{}
         if not text: continue
         step = {"text":text}
-        for key in ("section","choice","option"):
+        for key in ("section","choice","option","uses_group"):
             if str(raw.get(key) or "").strip(): step[key] = str(raw[key]).strip()
         if bool(step.get("choice")) != bool(step.get("option")):
             step.pop("choice",None); step.pop("option",None)

@@ -64,6 +64,11 @@ def validate_recipe(recipe,label,errors):
 
     for key in ("tags","equipment","variations","tips","needs_review"):
         if key in recipe and not isinstance(recipe[key],list): errors.append(label + ": " + key + " يجب أن يكون قائمة")
+    ingredient_groups = {item.get("group") for item in ingredients if isinstance(item,dict) and item.get("group")}
+    for n,step in enumerate(steps,1):
+        if isinstance(step,dict) and step.get("uses_group"):
+            if not isinstance(step["uses_group"],str) or step["uses_group"] not in ingredient_groups:
+                errors.append(label + " / الخطوة " + str(n) + ": uses_group لازم يطابق مجموعة موجودة في المقادير")
     if recipe.get("source_url") and not str(recipe["source_url"]).startswith(("https://www.youtube.com/", "https://youtube.com/", "https://youtu.be/")):
         errors.append(label + ": source_url ليس رابط YouTube صالحًا")
     if recipe.get("video_id") and not re.fullmatch(r"[A-Za-z0-9_-]{11}",str(recipe["video_id"])):

@@ -1,86 +1,110 @@
-:root{--bg:#fbf6ee;--surface:#fff;--surface-soft:#f6eee3;--ink:#2b2118;--muted:#7a6a5a;--line:#eadfce;--accent:#b94a1f;--accent-ink:#fff;--soft:#fde8d6;--ok:#2f7d4f;--shadow:0 12px 32px rgba(73,45,22,.07)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171310;--surface:#241d18;--surface-soft:#2d241d;--ink:#f3e9dc;--muted:#b3a290;--line:#403329;--accent:#f08a4b;--accent-ink:#1a1511;--soft:#3a2a1d;--ok:#6cc58f;--shadow:0 12px 32px rgba(0,0,0,.2)}}
-:root[data-theme="dark"]{--bg:#171310;--surface:#241d18;--surface-soft:#2d241d;--ink:#f3e9dc;--muted:#b3a290;--line:#403329;--accent:#f08a4b;--accent-ink:#1a1511;--soft:#3a2a1d;--ok:#6cc58f;--shadow:0 12px 32px rgba(0,0,0,.2)}
+:root{--bg:#f7f3ec;--surface:#fffefa;--surface-2:#f1ebe1;--ink:#29231d;--muted:#81766b;--line:#e7ded1;--accent:#b84e2b;--accent-soft:#f8e7dd;--green:#397756;--shadow:0 14px 36px rgba(61,43,26,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--surface:#211e1a;--surface-2:#2b2620;--ink:#f4ede3;--muted:#b8aa9a;--line:#40382f;--accent:#ee946e;--accent-soft:#3c2921;--green:#83c49d;--shadow:0 14px 36px rgba(0,0,0,.22)}}
+:root[data-theme="dark"]{--bg:#171512;--surface:#211e1a;--surface-2:#2b2620;--ink:#f4ede3;--muted:#b8aa9a;--line:#40382f;--accent:#ee946e;--accent-soft:#3c2921;--green:#83c49d;--shadow:0 14px 36px rgba(0,0,0,.22)}
 :root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.8;font-size:17px}
-a{color:inherit}button,input,select{font:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header.top{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);background:var(--surface)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px}
-.brand{font-family:"Cairo",sans-serif;font-weight:800;font-size:1.45rem;text-decoration:none;color:var(--accent)}
-.theme-toggle{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:.9rem}
-.hero{padding:54px 0 30px}.eyebrow{display:inline-block;color:var(--accent);font-weight:700;font-size:.9rem;margin-bottom:8px}
-.hero h1{font-family:"Cairo",sans-serif;font-size:clamp(1.8rem,5vw,2.8rem);margin:0 0 8px;line-height:1.35}
-.hero p{margin:0;color:var(--muted);font-size:1.08rem;max-width:720px}
-.library-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0 16px}
-.search-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:min(100%,260px);padding:0 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted)}
-.search-wrap>span{font-size:1.6rem;line-height:1}.search-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:12px 0;font:inherit}
-.sort-wrap{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.92rem}
-.sort-wrap select{padding:10px 30px 10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 26px}
-.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
-.list-heading h2{font-family:"Cairo",sans-serif;font-size:1.3rem;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;padding-bottom:56px}
-.recipe-card{overflow:hidden;display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:transform .18s ease,box-shadow .18s ease}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Tajawal",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{width:min(1160px,calc(100% - 36px));margin-inline:auto}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:800 1.45rem "Cairo",sans-serif;color:var(--accent);letter-spacing:-.3px}
+.theme-toggle{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer;font-size:.9rem}
+.hero{padding:56px 0 32px;max-width:810px}.eyebrow,.section-kicker{font-size:.82rem;color:var(--accent);font-weight:700;letter-spacing:.2px}
+.hero h1{font:800 clamp(2rem,5vw,3.15rem)/1.35 "Cairo",sans-serif;margin:8px 0 10px;letter-spacing:-.7px}
+.hero p{color:var(--muted);font-size:1.08rem;margin:0;max-width:680px}
+.library-bar{display:flex;align-items:center;gap:12px;margin:12px 0 18px}
+.search-box{display:flex;align-items:center;gap:12px;flex:1;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:0 16px}
+.search-icon{font-size:1.5rem;color:var(--accent)}.search-box input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:14px 0;font:inherit}
+.sort-box{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.sort-box select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 30px 10px 12px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 16px;background:var(--surface);color:var(--muted);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
+.list-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.list-heading h2{font:800 1.35rem "Cairo",sans-serif;margin:0}.count{color:var(--muted);font-size:.88rem}
+.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:60px}
+.recipe-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;transition:transform .18s ease,box-shadow .18s ease}
 .recipe-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.recipe-card-image{position:relative;aspect-ratio:16/9;background:var(--surface-soft);overflow:hidden;display:grid;place-items:center}
-.recipe-card-image img{width:100%;height:100%;object-fit:cover;display:block}
-.recipe-card-image .tag{position:absolute;right:13px;top:13px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.recipe-card-image.no-image{background:linear-gradient(135deg,var(--surface-soft),var(--soft));color:var(--accent);font-size:2.4rem}
-.recipe-card-image.no-image:after{content:"🍽"}
-.recipe-card-body{padding:16px 18px 18px}.recipe-card h2{font-family:"Cairo",sans-serif;font-size:1.17rem;margin:0 0 7px}
-.recipe-card p{margin:0 0 13px;color:var(--muted);font-size:.94rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.86rem}
-.tag{display:inline-block;background:var(--soft);color:var(--accent);padding:3px 11px;border-radius:999px;font-size:.8rem;font-weight:700}
-.mini-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:.82rem}
-.empty,.empty-state{padding:48px 18px;text-align:center;color:var(--muted)}
-.empty-state{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:18px}
-.empty-state>span{font-size:2rem}.empty-state h2{color:var(--ink);font-family:"Cairo",sans-serif;margin:8px 0}.empty-state p{margin:0}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);text-align:center;font-size:.9rem}
-/* Recipe details */
-.back{display:inline-block;margin:22px 0 14px;color:var(--muted);text-decoration:none}.back:hover{color:var(--accent)}
-.recipe-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center}
-.recipe-hero-image{overflow:hidden;border-radius:18px;background:var(--surface-soft);aspect-ratio:16/9;max-height:360px}
-.recipe-hero-image img{width:100%;height:100%;object-fit:cover}.recipe-hero-image.no-image{display:none}
-.r-head h1{font-family:"Cairo",sans-serif;font-size:clamp(1.7rem,5vw,2.6rem);margin:12px 0 8px;line-height:1.35}
-.r-head p{color:var(--muted);margin:0}.actions{display:flex;gap:8px;margin:16px 0}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:20px 0}
-.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.fact b{display:block;font-size:1.12rem;font-family:"Cairo",sans-serif}.fact span{color:var(--muted);font-size:.85rem}
-.cols{display:grid;grid-template-columns:1fr;gap:22px;margin:24px 0 42px;align-items:start}
-.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
-.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 2px}
-.sec-h h2{font-family:"Cairo",sans-serif;font-size:1.35rem;margin:0}.hint{color:var(--muted);font-size:.85rem;margin:0}
-.servings{display:flex;align-items:center;gap:10px}
-.servings button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.2rem;cursor:pointer}
-.card2{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:16px;padding:14px 18px 8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.card2.choice{border-style:dashed;border-top-width:4px;border-color:var(--accent);background:var(--bg)}.card2.extra{border-top-color:var(--ok)}
-.card2-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.card2-h h3{flex:1;margin:0;font-family:"Cairo",sans-serif;font-size:1.05rem}
-.count{background:var(--soft);color:var(--accent);border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700;font-family:"Cairo",sans-serif;white-space:nowrap}
-.badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700}
-.stage{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-family:"Cairo",sans-serif}
-.ico{font-size:1.2rem}.ing{list-style:none;margin:0;padding:0}
-.ing li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.ing li:last-child{border:0}.ing .q{color:var(--accent);font-weight:700;white-space:nowrap}
-.ingredient-name{display:flex;flex-direction:column;gap:2px}.ingredient-name small{color:var(--muted);font-size:.82rem}
-.source-time{display:inline-block;width:max-content;color:var(--accent);font-size:.78rem;text-decoration:none}.source-time:hover{text-decoration:underline}
-.evidence-text{display:block;color:var(--muted);font-size:.78rem;line-height:1.5}
-.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:14px;padding:0 0 18px;cursor:pointer;border-radius:10px}
-.steps li:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.steps li.done{opacity:.55}.steps li.done .num{background:var(--ok)}.steps li.done .step-content>span{text-decoration:line-through}
-.steps .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-family:"Cairo",sans-serif}
-.step-content{display:flex;flex-direction:column;gap:3px;min-width:0}.steps .timer{display:inline-block;margin-top:4px;font-size:.84rem;color:var(--muted)}
-.notice{background:var(--soft);border-radius:12px;padding:12px 16px;margin:16px 0;font-size:.95rem}.notice ul{margin:6px 0 0;padding:0 20px 0 0}
-.choice .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.tips{margin:0 0 8px;padding:0 20px 0 0}.card2 p{margin:0 0 10px}
-.extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:12px 0 24px;align-items:start}
-.source{text-align:center;margin:0 0 48px}
-@media(min-width:860px){.recipe-intro{grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr)}.cols{grid-template-columns:360px minmax(0,1fr)}}
-@media(max-width:560px){.wrap{padding:0 14px}.hero{padding:36px 0 22px}.library-tools{align-items:stretch}.sort-wrap{justify-content:space-between;width:100%}.sort-wrap select{flex:1}.grid{gap:13px}.recipe-card-body{padding:14px}}
+.recipe-card-image{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--surface-2);display:grid;place-items:center;color:var(--accent);font-size:2.5rem}
+.recipe-card-image img{width:100%;height:100%;object-fit:cover;display:block}.recipe-card-image .tag{position:absolute;right:14px;top:14px}
+.tag{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:700}
+.recipe-card-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:17px 19px 18px}
+.recipe-card h2{font:800 1.18rem/1.5 "Cairo",sans-serif;margin:0 0 7px}
+.recipe-card p{font-size:.93rem;line-height:1.75;color:var(--muted);margin:0 0 13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:.82rem}
+.card-open{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;padding-top:15px;color:var(--accent);font-size:.88rem;font-weight:700}
+.card-open b{font-size:1.15rem}.mini-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:.78rem}
+.empty-state{grid-column:1/-1;padding:52px 18px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted);background:var(--surface)}
+.empty-state>span{font-size:2rem}.empty-state h2{font:800 1.2rem "Cairo",sans-serif;color:var(--ink);margin:8px 0}.empty-state p{margin:0}
+.footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.88rem;text-align:center}
+/* Recipe page */
+.back-link{display:inline-block;margin:22px 0 14px;color:var(--muted);font-size:.92rem}.back-link:hover,.video-source a:hover{color:var(--accent)}
+.recipe-hero{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);gap:30px;align-items:center;margin-bottom:22px}
+.recipe-cover{aspect-ratio:16/10;overflow:hidden;border-radius:22px;background:var(--surface-2)}
+.recipe-cover img{width:100%;height:100%;object-fit:cover;display:block}.recipe-cover.image-unavailable{display:none}
+.recipe-heading h1{font:800 clamp(1.85rem,4vw,2.8rem)/1.35 "Cairo",sans-serif;margin:10px 0 7px;letter-spacing:-.4px}
+.recipe-heading p{color:var(--muted);font-size:1.02rem;margin:0}
+.recipe-kickers{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.difficulty{font-size:.84rem;color:var(--muted)}
+.recipe-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.action-button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:12px;padding:9px 16px;cursor:pointer;font-size:.9rem;font-weight:700}
+.action-button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
+.fact{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:9px 14px}
+.fact>span{font-size:1.2rem;color:var(--accent)}.fact div{display:flex;flex-direction:column;line-height:1.4}
+.fact small{color:var(--muted);font-size:.74rem}.fact b{font-size:.9rem}
+.review-notes{margin:14px 0 20px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--surface);font-size:.88rem}
+.review-notes summary{cursor:pointer;color:var(--muted);font-weight:700}.review-notes ul{margin:8px 0 4px;padding-right:20px;color:var(--muted)}
+.recipe-layout{display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.45fr);gap:24px;align-items:start;margin:26px 0 42px}
+.ingredients-panel,.instructions-panel{min-width:0}.ingredients-panel{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow:auto;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:20px;scrollbar-width:thin}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.panel-heading h2{font:800 1.38rem "Cairo",sans-serif;margin:1px 0 0}.panel-heading p{font-size:.82rem;color:var(--muted);margin:2px 0 0}
+.instructions-heading{margin-bottom:12px}.servings-control{display:flex;align-items:center;gap:8px;font-size:.86rem;white-space:nowrap}
+.servings-control button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.ingredient-group{border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-top:11px;background:var(--surface)}
+.ingredient-group>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ingredient-group h3{font:700 .98rem "Cairo",sans-serif;color:var(--accent);margin:0}
+.ingredient-group>header span{color:var(--muted);font-size:.73rem}
+.ingredient-group ul{list-style:none;margin:0;padding:0}
+.ingredient-group li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ingredient-group li:last-child{border-bottom:0}.ingredient-label{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ingredient-note{color:var(--muted);font-size:.76rem;line-height:1.5}.ingredient-amount{white-space:nowrap;color:var(--accent);font-size:.87rem}
+.source-time{width:max-content;color:var(--accent);font-size:.73rem;text-decoration:underline;text-underline-offset:3px}
+.step-group{border:1px solid var(--line);border-radius:17px;background:var(--surface);padding:15px 17px 7px;margin-bottom:13px}
+.step-group.choice-group{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.step-group-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.step-group-head>div{flex:1}.step-group-head h3{font:700 1rem "Cairo",sans-serif;margin:0}.step-group-head small{color:var(--muted);font-size:.77rem}
+.step-group-head>small{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.stage-no{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:800}
+.steps-list{list-style:none;padding:0;margin:0;counter-reset:step}
+.recipe-step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.recipe-step:first-child{border-top:0}.recipe-step:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.step-number{flex:none;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);color:var(--accent);font-weight:800;font-size:.85rem}
+.step-copy{display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:1px}
+.step-text{font-size:.98rem;line-height:1.8}
+.used-group{width:max-content;max-width:100%;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.73rem;font-weight:700}
+.step-timer{color:var(--muted);font-size:.8rem}.recipe-step.done{opacity:.58}
+.recipe-step.done .step-number{background:var(--green);color:white}.recipe-step.done .step-text{text-decoration:line-through;text-decoration-thickness:1px}
+.progress-count{font-size:.85rem;color:var(--muted);font-weight:700;white-space:nowrap}
+.progress-track{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:0 0 14px}
+.progress-track span{display:block;height:100%;border-radius:inherit;background:var(--green);transition:width .2s}
+.option-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 9px}
+.tab{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:7px 12px;font-size:.83rem;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
+.extras-section{margin:34px 0}.extras-section .panel-heading{margin-bottom:12px}
+.extras-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.extra-card{display:flex;gap:12px;padding:15px;background:var(--surface);border:1px solid var(--line);border-radius:15px}
+.extra-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--surface-2)}
+.extra-card h3{font:700 .95rem "Cairo",sans-serif;margin:0 0 5px}.extra-card p,.extra-card ul{color:var(--muted);font-size:.85rem;margin:0;padding-right:18px}
+.extra-card ul li{margin:2px 0}.extra-card p{padding:0}
+.video-source{text-align:center;margin:24px 0 50px;font-size:.9rem;color:var(--muted)}.video-source a{color:var(--accent);font-weight:700}
+@media(max-width:900px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-layout{grid-template-columns:minmax(0,1fr)}.ingredients-panel{position:static;max-height:none;overflow:visible}.recipe-hero{gap:20px}}
+@media(max-width:620px){.wrap{width:calc(100% - 28px)}.topbar-inner{min-height:62px}.hero{padding:38px 0 23px}.hero h1{font-size:2rem}
+.library-bar{align-items:stretch;flex-direction:column}.sort-box{justify-content:space-between}.sort-box select{flex:1}
+.categories{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.chip{white-space:nowrap}
+.recipe-grid{grid-template-columns:minmax(0,1fr);gap:14px}.recipe-card-image{aspect-ratio:16/9}.recipe-card-body{padding:15px 16px}
+.recipe-hero{grid-template-columns:minmax(0,1fr);gap:16px}.recipe-cover{aspect-ratio:16/9}.recipe-heading h1{font-size:1.9rem}
+.recipe-layout{gap:17px;margin-top:20px}.ingredients-panel{padding:14px}.extras-grid{grid-template-columns:minmax(0,1fr)}.fact{padding:8px 11px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-@media print{header.top,.library-tools,.chips,.back,.servings button,footer,.actions,.hint{display:none!important}body{background:#fff;color:#000}.card2,.fact{box-shadow:none;break-inside:avoid}.cols{grid-template-columns:340px 1fr}.recipe-hero-image{max-height:220px}}
+@media print{.topbar,.back-link,.recipe-actions,.servings-control,.video-source,.review-notes summary{display:none!important}
+body{background:white;color:black}.recipe-layout{grid-template-columns:330px 1fr}.ingredients-panel{position:static;max-height:none;overflow:visible}
+.step-group,.ingredient-group,.extra-card{break-inside:avoid;box-shadow:none}.progress-track{display:none}}
