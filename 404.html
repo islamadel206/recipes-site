@@ -3,11 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الصفحة غير موجودة | مطبخنا</title>
+<title>الصفحة مش موجودة | مطبخنا</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f0e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍳%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- المسارات مطلقة لأن صفحة 404 بتتعرض من أي عمق؛ غيّر /recipes-site/ لو ربطت دومين خاص -->
 <link rel="stylesheet" href="/recipes-site/assets/style.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/recipes-site/">مطبخنا</a></div></header>
-<main class="wrap"><p class="empty">الصفحة اللي بتدور عليها مش موجودة. <a href="/recipes-site/">ارجع للرئيسية</a></p></main>
+<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="/recipes-site/">مطبخنا</a></div></header>
+<main class="wrap">
+  <div class="empty-state" style="margin-top:40px"><span>🥣</span><h2>الصفحة دي مش موجودة</h2>
+    <p>يمكن الرابط اتغيّر أو الوصفة اتشالت.</p>
+    <p style="margin-top:14px"><a class="chip" href="/recipes-site/">ارجع لمكتبة الوصفات</a></p></div>
+</main>
+<footer class="footer"><div class="wrap">مطبخنا · وصفات على مزاجك</div></footer>
 </body>
 </html>

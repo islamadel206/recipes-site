@@ -19,6 +19,7 @@ on:
         type: string
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: recipe-approval
   cancel-in-progress: false
@@ -47,3 +48,9 @@ jobs:
           git commit -m "اعتماد أو أرشفة مسودة وصفة"
           git pull --rebase origin main
           git push origin HEAD:main
+      # الـ push من GITHUB_TOKEN مش بيشغّل النشر تلقائيًا، فنشغّله صراحة بعد الاعتماد
+      - name: Publish the site
+        if: inputs.decision == 'approve'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

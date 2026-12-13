@@ -5,6 +5,19 @@
   }[c]));
   const num = (v) => v == null || v === "" ? null : (Number.isFinite(Number(v)) ? Number(v) : null);
   const ar = (v, digits) => Number(v).toLocaleString("ar-EG", { maximumFractionDigits: digits == null ? 3 : digits });
+  // صيغ العدّ العربية: واحد / مثنى / 3-10 جمع / 11+ تمييز مفرد
+  const counted = (n, forms) => {
+    if (!Number.isInteger(n)) return ar(n) + " " + forms[3];
+    if (n === 1) return forms[0];
+    if (n === 2) return forms[1];
+    return ar(n, 0) + " " + (n >= 3 && n <= 10 ? forms[2] : forms[3]);
+  };
+  const F_MIN = ["دقيقة واحدة","دقيقتين","دقائق","دقيقة"], F_HOUR = ["ساعة واحدة","ساعتين","ساعات","ساعة"];
+  const F_SERV = ["فرد واحد","فردين","أفراد","فرد"], F_ING = ["مكوّن واحد","مكوّنان","مكونات","مكوّن"];
+  const recipesCount = (n) => n === 0 ? "مفيش وصفات" : counted(n, ["وصفة واحدة","وصفتان","وصفات","وصفة"]);
+  // تطبيع البحث: تشكيل، همزات، ياء/ألف مقصورة، تاء مربوطة
+  const norm = (v) => String(v == null ? "" : v).toLocaleLowerCase("ar")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
   const fractions = [[0.125,"⅛"],[0.25,"¼"],[0.375,"⅜"],[0.5,"½"],[0.625,"⅝"],[0.75,"¾"],[0.875,"⅞"],[1/3,"⅓"],[2/3,"⅔"]];
   function amountText(v) {
     if (!Number.isFinite(v)) return "";
@@ -16,14 +29,28 @@
   }
   function duration(v) {
     if (!Number.isFinite(v) || v < 0) return "";
-    if (v < 60) return ar(v) + " دقيقة";
-    const hours = Math.floor(v / 60), rest = v % 60;
-    const label = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : ar(hours,0) + " ساعات";
-    return rest ? label + " و" + ar(rest) + " دقيقة" : label;
+    if (v < 60) return counted(v, F_MIN);
+    const hours = Math.floor(v / 60), rest = Math.round(v % 60);
+    return counted(hours, F_HOUR) + (rest ? " و" + counted(rest, F_MIN) : "");
+  }
+  function durationRange(lo, hi) {
+    if (Number.isInteger(lo) && Number.isInteger(hi) && hi < 60) return ar(lo,0) + "–" + ar(hi,0) + " " + (hi <= 10 ? "دقائق" : "دقيقة");
+    return duration(lo) + " إلى " + duration(hi);
   }
   const thumbnail = (r) => r.video_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(r.video_id) + "/hqdefault.jpg" : "";
   const timeLink = (r, seconds) => r.video_id && num(seconds) != null
     ? "https://www.youtube.com/watch?v=" + encodeURIComponent(r.video_id) + "&t=" + Math.floor(seconds) + "s" : "";
+
+  // لو صورة فشلت: نمسحها ونحط البديل (الأب بيتحفظ قبل المسح)
+  document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset.fallback) return;
+    const parent = img.parentNode, kind = img.dataset.fallback;
+    img.remove();
+    if (!parent) return;
+    parent.classList.add(kind);
+    if (kind === "no-image") parent.insertAdjacentHTML("afterbegin", "<span>🍽</span>");
+  }, true);
 
   let data;
   try {
@@ -72,9 +99,9 @@
     chips.innerHTML = categories.map((c) => '<button class="chip" type="button" aria-pressed="' + (c === category) + '" data-category="' + esc(c) + '">' + esc(c) + "</button>").join("");
 
     function render() {
-      const query = (search.value || "").trim().toLocaleLowerCase("ar");
+      const query = norm((search.value || "").trim());
       let rows = recipes.filter((r) => {
-        const content = [r.title,r.summary,r.category,(r.tags || []).join(" "),(r.ingredients || []).map((i) => i.name).join(" ")].join(" ").toLocaleLowerCase("ar");
+        const content = norm([r.title,r.summary,r.category,(r.tags || []).join(" "),(r.ingredients || []).map((i) => i.name).join(" ")].join(" "));
         return (category === "الكل" || r.category === category) && (!query || content.includes(query));
       });
       const mode = sort ? sort.value : "title";
@@ -87,15 +114,15 @@
         if (mode === "category") return String(a.category || "").localeCompare(String(b.category || ""),"ar") || a.title.localeCompare(b.title,"ar");
         return a.title.localeCompare(b.title,"ar");
       });
-      if (count) count.textContent = ar(rows.length,0) + " وصفة";
+      if (count) count.textContent = recipesCount(rows.length);
       list.innerHTML = rows.length ? rows.map((r) => {
         const image = thumbnail(r);
         const time = num(r.prep_min) != null && num(r.cook_min) != null ? ar(r.prep_min + r.cook_min,0) + " دقيقة" : "";
-        const servings = num(r.servings) != null ? ar(r.servings,0) + " أفراد" : "";
+        const servings = num(r.servings) != null ? counted(r.servings, F_SERV) : "";
         const meta = [time ? "⏱ " + time : "", servings ? "🍽 " + servings : "", r.difficulty ? "✦ " + r.difficulty : ""].filter(Boolean);
         return '<a class="recipe-card" href="recipe.html?id=' + encodeURIComponent(r.id) + '">' +
           '<div class="recipe-card-image' + (image ? "" : " no-image") + '">' +
-          (image ? '<img loading="lazy" src="' + esc(image) + '" alt="' + esc(r.title) + '" onerror="this.remove();this.parentNode.classList.add(\'no-image\')">' : '<span>🍽</span>') +
+          (image ? '<img loading="lazy" src="' + esc(image) + '" alt="' + esc(r.title) + '" data-fallback="no-image">' : '<span>🍽</span>') +
           '<span class="tag">' + esc(r.category || "وصفات") + "</span></div>" +
           '<div class="recipe-card-body"><h2>' + esc(r.title) + "</h2><p>" + esc(r.summary || "") + "</p>" +
           (meta.length ? '<div class="meta">' + meta.map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" : "") +
@@ -125,6 +152,14 @@
     return;
   }
   document.title = recipe.title + " | " + (data.site.name || "مطبخنا");
+  const setMeta = (attr, key, content) => {
+    let el = document.head.querySelector("meta[" + attr + '="' + key + '"]');
+    if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute("content", content);
+  };
+  if (recipe.summary) { setMeta("name", "description", recipe.summary); setMeta("property", "og:description", recipe.summary); }
+  setMeta("property", "og:title", recipe.title);
+  if (thumbnail(recipe)) setMeta("property", "og:image", thumbnail(recipe));
   const baseServings = num(recipe.servings);
   let servings = baseServings;
   const canScale = baseServings != null && baseServings > 0;
@@ -137,6 +172,8 @@
     recipeIngredient:(recipe.ingredients || []).map((i) => [i.amount == null ? "" : i.amount,i.unit,i.name].filter(Boolean).join(" ")),
     recipeInstructions:(recipe.steps || []).map((s) => ({"@type":"HowToStep",text:s.text}))
   };
+  if (thumbnail(recipe)) jsonLd.image = [thumbnail(recipe)];
+  if (recipe.approved_at) jsonLd.datePublished = String(recipe.approved_at).slice(0, 10);
   if (baseServings != null) jsonLd.recipeYield = String(baseServings);
   if (num(recipe.prep_min) != null) jsonLd.prepTime = "PT" + recipe.prep_min + "M";
   if (num(recipe.cook_min) != null) jsonLd.cookTime = "PT" + recipe.cook_min + "M";
@@ -148,7 +185,7 @@
     const facts = [];
     if (num(recipe.prep_min) != null) facts.push(["التحضير",duration(recipe.prep_min),"◷"]);
     if (num(recipe.cook_min) != null) facts.push(["الطبخ",duration(recipe.cook_min),"♨"]);
-    if (baseServings != null) facts.push(["الكمية",ar(baseServings,0) + " أفراد","🍽"]);
+    if (baseServings != null) facts.push(["الكمية",counted(baseServings, F_SERV),"🍽"]);
     return facts.length
       ? '<div class="facts">' + facts.map((f) => '<div class="fact"><span>' + f[2] + '</span><div><small>' + esc(f[0]) + '</small><b>' + esc(f[1]) + "</b></div></div>").join("") + "</div>"
       : "";
@@ -162,7 +199,7 @@
       groups.get(group).push(item);
     });
     return Array.from(groups.entries()).map(([group,items]) =>
-      '<article class="ingredient-group"><header><h3>' + esc(group) + '</h3><span>' + ar(items.length,0) + " مكونات</span></header><ul>" +
+      '<article class="ingredient-group"><header><h3>' + esc(group) + '</h3><span>' + counted(items.length, F_ING) + "</span></header><ul>" +
       items.map((item) => {
         const amount = item.amount == null ? "" : amountText(item.amount * factor) + (item.unit ? " " : "");
         const source = timeLink(recipe,item.start_seconds);
@@ -204,7 +241,7 @@
       if (checked) completedStepCount++;
       const timer = num(step.timer_min) == null ? "" :
         (num(step.timer_max) != null && step.timer_max !== step.timer_min
-          ? duration(step.timer_min) + " لـ " + duration(step.timer_max) : duration(step.timer_min));
+          ? durationRange(step.timer_min, step.timer_max) : duration(step.timer_min));
       const link = timeLink(recipe,step.start_seconds);
       const group = step.uses_group ? '<span class="used-group">استخدم: ' + esc(step.uses_group) + "</span>" : "";
       return '<li class="recipe-step ' + (checked ? "done" : "") + '" data-step="' + step.index +
@@ -230,7 +267,7 @@
       return '<article class="step-group">' +
         (card.title || cards.length > 1 ? '<header class="step-group-head"><span class="stage-no">' + ar(stage,0) +
           '</span><div><h3>' + esc(card.title || "الخطوات") + "</h3></div><small>" +
-          ar(card.steps.filter((s) => done.has(s.index)).length,0) + " / " + ar(card.steps.length,0) + "</small></header>" : "") +
+          ar(card.steps.filter((s) => done.has(s.index)).length,0) + " من " + ar(card.steps.length,0) + "</small></header>" : "") +
         '<ol class="steps-list">' + card.steps.map(stepHTML).join("") + "</ol></article>";
     }).join("");
   }
@@ -259,7 +296,7 @@
       '<a class="back-link" href="index.html">← كل الوصفات</a>' +
       '<section class="recipe-hero">' +
         (image ? '<div class="recipe-cover"><img src="' + esc(image) + '" alt="' + esc(recipe.title) +
-          '" onerror="this.remove();this.parentNode.classList.add(\'image-unavailable\')"></div>' : "") +
+          '" data-fallback="image-unavailable"></div>' : "") +
         '<div class="recipe-heading"><div class="recipe-kickers"><span class="tag">' + esc(recipe.category || "وصفات") +
           "</span>" + (recipe.difficulty ? '<span class="difficulty">✦ ' + esc(recipe.difficulty) + "</span>" : "") +
         "</div><h1>" + esc(recipe.title) + "</h1><p>" + esc(recipe.summary || "") + "</p>" +
@@ -272,11 +309,11 @@
       '<div class="recipe-layout">' +
         '<aside class="ingredients-panel"><div class="panel-heading"><div><span class="section-kicker">جهّز كل حاجة الأول</span><h2>المقادير</h2></div>' +
           (canScale ? '<div class="servings-control"><button type="button" id="minus" aria-label="قلل الكمية">−</button><b>' +
-            ar(servings,0) + ' أفراد</b><button type="button" id="plus" aria-label="زوّد الكمية">+</button></div>' : "") +
+            counted(servings, F_SERV) + '</b><button type="button" id="plus" aria-label="زوّد الكمية">+</button></div>' : "") +
         "</div>" + groupIngredients(factor) + "</aside>" +
         '<section class="instructions-panel"><div class="panel-heading instructions-heading"><div><span class="section-kicker">يلا نبدأ</span>' +
           '<h2>الخطوات</h2><p>علّم على كل خطوة لما تخلصها.</p></div><span class="progress-count" id="progress-count">' +
-          ar(completedStepCount,0) + " / " + ar(activeStepCount,0) + "</span></div>" +
+          ar(completedStepCount,0) + " من " + ar(activeStepCount,0) + "</span></div>" +
           '<div class="progress-track"><span id="progress-fill" style="width:' + progress + '%"></span></div>' +
           '<div id="step-groups">' + steps + "</div></section>" +
       "</div>" +
