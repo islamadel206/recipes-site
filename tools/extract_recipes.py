@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "recipes.json"
 DRAFTS = ROOT / "drafts"
 FAILURES = DRAFTS / "failures.json"
-REPORT = DRAFTS / "batch-report.json"
+RUN_ID = re.sub(r"[^A-Za-z0-9_-]", "-", os.environ.get("GITHUB_RUN_ID", str(int(time.time()))))
+REPORT = DRAFTS / "reports" / ("run-" + RUN_ID + ".json")
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -245,7 +246,8 @@ def main():
             print("فشل: " + str(exc)[:300])
     if failures: FAILURES.write_text(json.dumps(failures,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     else: FAILURES.unlink(missing_ok=True)
-    REPORT.write_text(json.dumps({"updated_at":now(),"links_count":len(links),"attempted":attempted,
+    REPORT.parent.mkdir(parents=True,exist_ok=True)
+    REPORT.write_text(json.dumps({"run_id":RUN_ID,"updated_at":now(),"links_count":len(links),"attempted":attempted,
         "new_drafts":new_drafts,"skipped_existing_or_pending":skipped,"failed":len(failures),
         "pending_total":len(pending)},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     write_outputs(len(failures),new_drafts)
