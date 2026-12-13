@@ -1,214 +1,287 @@
 (async function () {
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const toAr = (n) => Number(n).toLocaleString("ar-EG", { maximumFractionDigits: 2 });
-  const FRACS = { 0.25: "¼", 0.5: "½", 0.75: "¾", 0.33: "⅓", 0.67: "⅔" };
-  function fmt(n) {
-    if (n < 10) n = Math.max(0.25, Math.round(n * 4) / 4); // أقرب ربع للكوب والملاعق
-    const whole = Math.floor(n), frac = Math.round((n - whole) * 100) / 100;
-    const f = FRACS[frac];
-    if (f) return (whole ? toAr(whole) + " و" : "") + f;
-    return toAr(Math.round(n * 100) / 100);
+  "use strict";
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+  const number = (v) => v == null || v === "" ? null : (Number.isFinite(Number(v)) ? Number(v) : null);
+  const toAr = (v, digits) => Number(v).toLocaleString("ar-EG", { maximumFractionDigits: digits == null ? 3 : digits });
+  const FRACTIONS = [[0.125,"⅛"],[0.25,"¼"],[0.375,"⅜"],[0.5,"½"],[0.625,"⅝"],[0.75,"¾"],[0.875,"⅞"],[1/3,"⅓"],[2/3,"⅔"]];
+  function fmt(v) {
+    if (!Number.isFinite(v)) return "";
+    const integer = Math.round(v);
+    if (Math.abs(v - integer) < 0.00001) return toAr(integer, 0);
+    const whole = Math.floor(v), fraction = v - whole;
+    const match = FRACTIONS.find((x) => Math.abs(fraction - x[0]) < 0.00001);
+    if (match) return (whole ? toAr(whole, 0) + " و" : "") + match[1];
+    return toAr(v, 4);
   }
   const dur = (m) => {
-    if (m < 60) return `${toAr(m)} دقيقة`;
-    const h = Math.floor(m / 60), r = m % 60;
-    const hw = h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h <= 10 ? `${toAr(h)} ساعات` : `${toAr(h)} ساعة`;
-    return r ? `${hw} و${toAr(r)} دقيقة` : hw;
+    if (!Number.isFinite(m) || m < 0) return "غير محدد";
+    if (m < 60) return toAr(m) + " دقيقة";
+    const h = Math.floor(m / 60), rest = m % 60;
+    const label = h === 1 ? "ساعة" : h === 2 ? "ساعتان" : h <= 10 ? toAr(h, 0) + " ساعات" : toAr(h, 0) + " ساعة";
+    return rest ? label + " و" + toAr(rest) + " دقيقة" : label;
   };
-  const timerText = (s) => {
-    if (!s.timer_min) return "";
-    if (s.timer_max && s.timer_max !== s.timer_min)
-      return s.timer_max < 60 ? `${toAr(s.timer_min)}–${toAr(s.timer_max)} دقيقة` : `${dur(s.timer_min)} إلى ${dur(s.timer_max)}`;
-    return dur(s.timer_min);
+  const sourceUrl = (r, seconds) => {
+    if (!r.video_id || number(seconds) == null || seconds < 0) return "";
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(r.video_id) + "&t=" + Math.floor(seconds) + "s";
   };
+  const thumbnail = (r) => r.video_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(r.video_id) + "/hqdefault.jpg" : "";
 
   let data;
   try {
-    data = await (await fetch("data/recipes.json", { cache: "no-cache" })).json();
-  } catch (e) {
-    document.body.insertAdjacentHTML("beforeend", '<p class="empty">تعذّر تحميل الوصفات. شغّل الموقع عبر خادم محلي أو GitHub Pages.</p>');
+    const response = await fetch("data/recipes.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    data = await response.json();
+    if (!data || !Array.isArray(data.recipes)) throw new Error("Invalid recipe data");
+  } catch (_) {
+    document.body.insertAdjacentHTML("beforeend", '<p class="empty">تعذّر تحميل مكتبة الوصفات. حاول تحديث الصفحة بعد قليل.</p>');
     return;
   }
-  document.querySelectorAll("[data-site-name]").forEach((el) => (el.textContent = data.site.name));
-  document.querySelectorAll("[data-site-tagline]").forEach((el) => (el.textContent = data.site.tagline));
+  document.querySelectorAll("[data-site-name]").forEach((el) => { el.textContent = data.site.name || "مطبخنا"; });
+  document.querySelectorAll("[data-site-tagline]").forEach((el) => { el.textContent = data.site.tagline || "وصفات بخطوات واضحة"; });
 
-  /* ---------- الصفحة الرئيسية ---------- */
+  const themeButton = document.getElementById("theme-toggle");
+  if (themeButton) {
+    try {
+      const saved = localStorage.getItem("recipes-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+    } catch (_) {}
+    const updateLabel = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      themeButton.textContent = dark ? "☀ الوضع الفاتح" : "☾ الوضع الداكن";
+    };
+    updateLabel();
+    themeButton.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = dark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("recipes-theme", next); } catch (_) {}
+      updateLabel();
+    });
+  }
+
   const list = document.getElementById("list");
   if (list) {
     const search = document.getElementById("search");
     const chips = document.getElementById("chips");
-    const cats = ["الكل", ...new Set(data.recipes.map((r) => r.category).filter(Boolean))];
-    let cat = "الكل";
-    chips.innerHTML = cats.map((c) => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
-    const render = () => {
-      const q = search.value.trim().toLowerCase();
-      const rows = data.recipes.filter((r) => (cat === "الكل" || r.category === cat) &&
-        (!q || (r.title + " " + r.summary + " " + (r.tags || []).join(" ") + " " + r.ingredients.map((i) => i.name).join(" ")).toLowerCase().includes(q)));
-      list.innerHTML = rows.length ? rows.map((r) => `
-        <a class="card" href="recipe.html?id=${encodeURIComponent(r.id)}">
-          ${r.sample ? '<span class="tag sample">تجريبية</span> ' : ""}<span class="tag">${esc(r.category)}</span>
-          <h2>${esc(r.title)}</h2><p>${esc(r.summary)}</p>
-          <div class="meta"><span>⏱ ${toAr((r.prep_min || 0) + (r.cook_min || 0))} د</span><span>🍽 ${toAr(r.servings)} أشخاص</span><span>${esc(r.difficulty)}</span></div>
-          ${(r.tags || []).length ? `<div class="mini-tags">${r.tags.slice(0, 4).map((t) => `<span>#${esc(t)}</span>`).join("")}</div>` : ""}
-        </a>`).join("") : '<p class="empty">مفيش وصفات مطابقة.</p>';
-    };
+    const sort = document.getElementById("sort");
+    const count = document.getElementById("recipe-count");
+    const recipes = data.recipes.filter((r) => r && r.id && r.title);
+    const categories = ["الكل"].concat(Array.from(new Set(recipes.map((r) => r.category).filter(Boolean))).sort((a,b) => a.localeCompare(b,"ar")));
+    let category = "الكل";
+    chips.innerHTML = categories.map((c) => '<button class="chip" type="button" aria-pressed="' + (c === category) +
+      '" data-category="' + esc(c) + '">' + esc(c) + "</button>").join("");
+
+    function render() {
+      const q = (search.value || "").trim().toLocaleLowerCase("ar");
+      let rows = recipes.filter((r) => {
+        const text = [r.title,r.summary,r.category,(r.tags || []).join(" "),(r.ingredients || []).map((i) => i.name).join(" ")].join(" ").toLocaleLowerCase("ar");
+        return (category === "الكل" || r.category === category) && (!q || text.includes(q));
+      });
+      const mode = sort ? sort.value : "title";
+      rows.sort((a,b) => {
+        if (mode === "duration") {
+          const av = number(a.prep_min) == null || number(a.cook_min) == null ? Infinity : a.prep_min + a.cook_min;
+          const bv = number(b.prep_min) == null || number(b.cook_min) == null ? Infinity : b.prep_min + b.cook_min;
+          return av - bv || a.title.localeCompare(b.title,"ar");
+        }
+        if (mode === "category") return String(a.category || "").localeCompare(String(b.category || ""),"ar") || a.title.localeCompare(b.title,"ar");
+        return a.title.localeCompare(b.title,"ar");
+      });
+      if (count) count.textContent = toAr(rows.length,0) + " وصفة";
+      list.innerHTML = rows.length ? rows.map((r) => {
+        const image = thumbnail(r);
+        const prep = number(r.prep_min), cook = number(r.cook_min), servings = number(r.servings);
+        const total = prep != null && cook != null ? toAr(prep + cook,0) + " دقيقة" : "الوقت غير محدد";
+        const yieldText = servings != null ? toAr(servings,0) + " أشخاص" : "الحصص غير محددة";
+        return '<a class="recipe-card" href="recipe.html?id=' + encodeURIComponent(r.id) + '">' +
+          '<div class="recipe-card-image' + (image ? "" : " no-image") + '">' +
+          (image ? '<img loading="lazy" src="' + esc(image) + '" alt="صورة من فيديو ' + esc(r.title) +
+            '" onerror="this.remove();this.parentNode.classList.add(\'no-image\')">' : "") +
+          '<span class="tag">' + esc(r.category || "متنوعة") + "</span></div>" +
+          '<div class="recipe-card-body"><h2>' + esc(r.title) + "</h2><p>" + esc(r.summary) + "</p>" +
+          '<div class="meta"><span>⏱ ' + total + '</span><span>🍽 ' + yieldText + '</span><span>' + esc(r.difficulty || "—") + "</span></div>" +
+          ((r.tags || []).length ? '<div class="mini-tags">' + r.tags.slice(0,4).map((t) => "<span>#" + esc(t) + "</span>").join("") + "</div>" : "") +
+          "</div></a>";
+      }).join("") : '<div class="empty-state"><span>🍲</span><h2>مفيش وصفات مطابقة</h2><p>جرّب كلمة بحث مختلفة أو اختار تصنيف تاني.</p></div>';
+    }
     search.addEventListener("input", render);
+    if (sort) sort.addEventListener("change", render);
     chips.addEventListener("click", (e) => {
-      const b = e.target.closest(".chip"); if (!b) return;
-      cat = b.dataset.c;
-      chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      const button = e.target.closest("[data-category]");
+      if (!button) return;
+      category = button.dataset.category;
+      chips.querySelectorAll(".chip").forEach((el) => el.setAttribute("aria-pressed", String(el === button)));
       render();
     });
     render();
     return;
   }
 
-  /* ---------- صفحة الوصفة ---------- */
   const root = document.getElementById("recipe");
   if (!root) return;
   const id = new URLSearchParams(location.search).get("id");
-  const r = data.recipes.find((x) => x.id === id);
-  if (!r) { root.innerHTML = '<p class="empty">الوصفة غير موجودة. <a href="index.html">ارجع للرئيسية</a></p>'; return; }
-  document.title = r.title + " | " + data.site.name;
-
-  let n = r.servings;
-  const done = new Set();
-  const chosen = {}; // اختيار البديل لكل مجموعة بدائل
-
-  // بيانات منظمة لمحركات البحث
-  const iso = (m) => "PT" + (m || 0) + "M";
-  const ld = document.createElement("script");
-  ld.type = "application/ld+json";
-  ld.textContent = JSON.stringify({
-    "@context": "https://schema.org", "@type": "Recipe", name: r.title, description: r.summary,
-    recipeCategory: r.category, recipeYield: String(r.servings), prepTime: iso(r.prep_min), cookTime: iso(r.cook_min),
-    totalTime: iso((r.prep_min || 0) + (r.cook_min || 0)), inLanguage: "ar", keywords: (r.tags || []).join(", "),
-    recipeIngredient: r.ingredients.map((i) => [i.amount == null ? "" : i.amount, i.unit, i.name].filter((x) => x !== "").join(" ")),
-    recipeInstructions: r.steps.map((st) => ({ "@type": "HowToStep", text: st.text })),
-  });
-  document.head.appendChild(ld);
-
-  // ---------- كروت المكونات: كارت لكل مجموعة ----------
-  function ingredientsHTML(k) {
-    const groups = new Map();
-    r.ingredients.forEach((i) => { const g = i.group || ""; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
-    const grouped = [...groups.keys()].some((g) => g);
-    return [...groups.entries()].map(([g, items]) => `
-      <article class="card2">
-        <header class="card2-h"><h3>${esc(g || (grouped ? "مكونات أخرى" : "المكونات"))}</h3><span class="count">${toAr(items.length)}</span></header>
-        <ul class="ing">${items.map((i) => `<li><span>${esc(i.name)}${i.note ? " <small>(" + esc(i.note) + ")</small>" : ""}</span>
-          <span class="q">${i.amount == null ? "" : fmt(i.amount * k) + " "}${esc(i.unit || "")}</span></li>`).join("")}</ul>
-      </article>`).join("");
+  const recipe = data.recipes.find((r) => r.id === id);
+  if (!recipe) {
+    root.innerHTML = '<div class="empty-state"><span>🥣</span><h2>الوصفة غير موجودة</h2><a class="chip" href="index.html">العودة للمكتبة</a></div>';
+    return;
   }
+  document.title = recipe.title + " | " + (data.site.name || "مطبخنا");
+  const baseServings = number(recipe.servings);
+  let servings = baseServings;
+  const canScale = baseServings != null && baseServings > 0;
+  const done = new Set();
+  const selected = {};
+  const jsonLd = {
+    "@context":"https://schema.org","@type":"Recipe",name:recipe.title,description:recipe.summary,
+    recipeCategory:recipe.category,inLanguage:"ar",keywords:(recipe.tags || []).join(", "),
+    recipeIngredient:(recipe.ingredients || []).map((i) => [i.amount == null ? "" : i.amount,i.unit,i.name].filter(Boolean).join(" ")),
+    recipeInstructions:(recipe.steps || []).map((s) => ({"@type":"HowToStep",text:s.text}))
+  };
+  if (baseServings != null) jsonLd.recipeYield = String(baseServings);
+  if (number(recipe.prep_min) != null) jsonLd.prepTime = "PT" + recipe.prep_min + "M";
+  if (number(recipe.cook_min) != null) jsonLd.cookTime = "PT" + recipe.cook_min + "M";
+  if (number(recipe.prep_min) != null && number(recipe.cook_min) != null) jsonLd.totalTime = "PT" + (recipe.prep_min + recipe.cook_min) + "M";
+  const ld = document.createElement("script");
+  ld.type = "application/ld+json"; ld.textContent = JSON.stringify(jsonLd); document.head.appendChild(ld);
 
-  // ---------- كروت الخطوات: كارت لكل مرحلة، وكارت للبدائل ----------
-  function stepsHTML() {
-    // تجميع: مراحل (قسم) وبدائل (choice)
+  function sourceDetails(item) {
+    const url = sourceUrl(recipe,item.start_seconds);
+    return (url ? '<a class="source-time" href="' + esc(url) + '" target="_blank" rel="noopener">راجع موضع المعلومة بالفيديو ↗</a>' : "") +
+      (item.source_evidence ? '<small class="evidence-text">' + esc(item.source_evidence) + "</small>" : "");
+  }
+  function ingredientsHTML(factor) {
+    const groups = new Map();
+    (recipe.ingredients || []).forEach((i) => {
+      const key = i.group || "";
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(i);
+    });
+    const hasGroups = Array.from(groups.keys()).some(Boolean);
+    return Array.from(groups.entries()).map(([group,items]) =>
+      '<article class="card2"><header class="card2-h"><h3>' + esc(group || (hasGroups ? "مكونات أخرى" : "المقادير")) +
+      '</h3><span class="count">' + toAr(items.length,0) + "</span></header><ul class=\"ing\">" +
+      items.map((i) => {
+        const amount = i.amount == null ? "" : fmt(i.amount * factor) + (i.unit ? " " : "");
+        return "<li><div class=\"ingredient-name\"><span>" + esc(i.name) + (i.note ? ' <small>(' + esc(i.note) + ")</small>" : "") +
+          "</span>" + sourceDetails(i) + "</div><span class=\"q\">" + esc(amount + (i.unit || "")) + "</span></li>";
+      }).join("") + "</ul></article>"
+    ).join("");
+  }
+  function stepCards() {
     const cards = [];
-    r.steps.forEach((s, idx) => {
-      const step = { ...s, idx };
-      const last = cards[cards.length - 1];
-      if (s.choice) {
-        if (last && last.type === "choice" && last.title === s.choice) (last.options[s.option] ||= []).push(step);
-        else cards.push({ type: "choice", title: s.choice, options: { [s.option]: [step] } });
+    (recipe.steps || []).forEach((raw,index) => {
+      const step = Object.assign({},raw,{index});
+      const last = cards[cards.length-1];
+      if (step.choice) {
+        if (last && last.type === "choice" && last.title === step.choice) {
+          if (!last.options[step.option]) last.options[step.option] = [];
+          last.options[step.option].push(step);
+        } else {
+          const options = {}; options[step.option || "طريقة أخرى"] = [step];
+          cards.push({type:"choice",title:step.choice,options});
+        }
       } else {
-        const sec = s.section || "";
-        if (last && last.type === "sec" && last.title === sec) last.steps.push(step);
-        else cards.push({ type: "sec", title: sec, steps: [step] });
+        const section = step.section || "";
+        if (last && last.type === "section" && last.title === section) last.steps.push(step);
+        else cards.push({type:"section",title:section,steps:[step]});
       }
     });
-    let num = 0, stage = 0;
-    const li = (s) => {
-      num++;
-      const t = timerText(s);
-      return `<li data-i="${s.idx}" class="${done.has(s.idx) ? "done" : ""}" tabindex="0" role="checkbox" aria-checked="${done.has(s.idx)}">
-        <span class="num">${done.has(s.idx) ? "✓" : toAr(num)}</span>
-        <div>${esc(s.text)}${t ? `<br><span class="timer">⏲ ${t}</span>` : ""}</div></li>`;
+    let stage = 0, visibleNumber = 0;
+    const renderStep = (s) => {
+      visibleNumber++;
+      const checked = done.has(s.index);
+      const time = number(s.timer_min) == null ? "" :
+        (number(s.timer_max) != null && s.timer_max !== s.timer_min ? dur(s.timer_min) + " إلى " + dur(s.timer_max) : dur(s.timer_min));
+      const url = sourceUrl(recipe,s.start_seconds);
+      return '<li data-step="' + s.index + '" class="' + (checked ? "done" : "") +
+        '" tabindex="0" role="checkbox" aria-checked="' + checked + '"><span class="num">' +
+        (checked ? "✓" : toAr(visibleNumber,0)) + '</span><div class="step-content"><span>' + esc(s.text) + "</span>" +
+        (time ? '<small class="timer">⏲ ' + esc(time) + "</small>" : "") +
+        (url ? '<a class="source-time" href="' + esc(url) + '" target="_blank" rel="noopener">شاهد هذه الخطوة في الفيديو ↗</a>' : "") +
+        (s.source_evidence ? '<small class="evidence-text">' + esc(s.source_evidence) + "</small>" : "") +
+        "</div></li>";
     };
-    const prog = (steps) => `<span class="count">${toAr(steps.filter((x) => done.has(x.idx)).length)}/${toAr(steps.length)}</span>`;
-    const multi = cards.length > 1;
-    return cards.map((c) => {
-      if (c.type === "choice") {
-        stage++;
-        const names = Object.keys(c.options);
-        const cur = chosen[c.title] && c.options[chosen[c.title]] ? chosen[c.title] : names[0];
-        const steps = c.options[cur];
-        return `<article class="card2 choice">
-          <header class="card2-h"><span class="stage">${toAr(stage)}</span><h3>${esc(c.title)}</h3><span class="badge">اختر طريقة واحدة</span></header>
-          <div class="tabs" role="tablist">${names.map((o) => `<button role="tab" class="tab" aria-selected="${o === cur}" data-choice="${esc(c.title)}" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
-          <ol class="steps">${steps.map(li).join("")}</ol></article>`;
-      }
+    return cards.map((card) => {
       stage++;
-      return `<article class="card2">
-        ${c.title || multi ? `<header class="card2-h"><span class="stage">${toAr(stage)}</span><h3>${esc(c.title || "خطوات")}</h3>${prog(c.steps)}</header>` : ""}
-        <ol class="steps">${c.steps.map(li).join("")}</ol></article>`;
+      if (card.type === "choice") {
+        const names = Object.keys(card.options);
+        const current = selected[card.title] && card.options[selected[card.title]] ? selected[card.title] : names[0];
+        return '<article class="card2 choice"><header class="card2-h"><span class="stage">' + toAr(stage,0) +
+          '</span><h3>' + esc(card.title) + '</h3><span class="badge">اختر طريقة واحدة</span></header><div class="tabs" role="tablist">' +
+          names.map((name) => '<button type="button" role="tab" class="tab" aria-selected="' + (name === current) +
+            '" data-choice="' + esc(card.title) + '" data-option="' + esc(name) + '">' + esc(name) + "</button>").join("") +
+          '</div><ol class="steps">' + card.options[current].map(renderStep).join("") + "</ol></article>";
+      }
+      return '<article class="card2">' + (card.title || cards.length > 1 ?
+        '<header class="card2-h"><span class="stage">' + toAr(stage,0) + '</span><h3>' + esc(card.title || "الخطوات") +
+        '</h3><span class="count">' + toAr(card.steps.filter((s) => done.has(s.index)).length,0) + "/" +
+        toAr(card.steps.length,0) + "</span></header>" : "") +
+        '<ol class="steps">' + card.steps.map(renderStep).join("") + "</ol></article>";
     }).join("");
   }
-
   function extrasHTML() {
-    const card = (title, icon, body) => `<article class="card2 extra"><header class="card2-h"><span class="ico">${icon}</span><h3>${title}</h3></header>${body}</article>`;
-    const ul = (arr) => `<ul class="tips">${arr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    const card = (title,icon,body) => '<article class="card2 extra"><header class="card2-h"><span class="ico">' + icon +
+      "</span><h3>" + title + "</h3></header>" + body + "</article>";
+    const ul = (items) => '<ul class="tips">' + items.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
     return [
-      r.tips?.length ? card("نصائح", "💡", ul(r.tips)) : "",
-      r.variations?.length ? card("تنويعات", "🔀", ul(r.variations)) : "",
-      r.equipment?.length ? card("الأدوات", "🍳", ul(r.equipment)) : "",
-      r.storage ? card("التخزين", "🧊", `<p>${esc(r.storage)}</p>`) : "",
-      r.serving_tip ? card("التقديم", "🍽", `<p>${esc(r.serving_tip)}</p>`) : "",
+      recipe.tips && recipe.tips.length ? card("نصائح","💡",ul(recipe.tips)) : "",
+      recipe.variations && recipe.variations.length ? card("تنويعات","🔀",ul(recipe.variations)) : "",
+      recipe.equipment && recipe.equipment.length ? card("الأدوات","🍳",ul(recipe.equipment)) : "",
+      recipe.storage ? card("التخزين","🧊","<p>" + esc(recipe.storage) + "</p>") : "",
+      recipe.serving_tip ? card("التقديم","🍽","<p>" + esc(recipe.serving_tip) + "</p>") : ""
     ].join("");
   }
+  function draw() {
+    const factor = canScale ? servings / baseServings : 1;
+    const prep = number(recipe.prep_min), cook = number(recipe.cook_min);
+    const reviews = Array.isArray(recipe.needs_review) ? recipe.needs_review : [];
+    const image = thumbnail(recipe);
+    root.innerHTML = '<a class="back" href="index.html">← العودة إلى كل الوصفات</a><section class="recipe-intro">' +
+      (image ? '<div class="recipe-hero-image"><img src="' + esc(image) + '" alt="صورة من الفيديو الأصلي لوصفة ' + esc(recipe.title) +
+        '" onerror="this.remove();this.parentNode.classList.add(\'no-image\')"></div>' : "") +
+      '<div class="r-head"><span class="tag">' + esc(recipe.category || "متنوعة") + "</span><h1>" + esc(recipe.title) +
+      "</h1><p>" + esc(recipe.summary) + "</p>" +
+      ((recipe.tags || []).length ? '<div class="mini-tags">' + recipe.tags.map((x) => "<span>#" + esc(x) + "</span>").join("") + "</div>" : "") +
+      "</div></section><div class=\"actions\"><button type=\"button\" class=\"chip\" id=\"print\">🖨 طباعة</button>" +
+      '<button type="button" class="chip" id="share">🔗 مشاركة</button></div>' +
+      '<div class="facts"><div class="fact"><b>' + (prep == null ? "غير محدد" : esc(toAr(prep,0) + " د")) +
+      '</b><span>وقت التحضير</span></div><div class="fact"><b>' + (cook == null ? "غير محدد" : esc(toAr(cook,0) + " د")) +
+      '</b><span>وقت الطهي</span></div><div class="fact"><b>' + (baseServings == null ? "غير محدد" : esc(toAr(baseServings,0))) +
+      '</b><span>عدد الحصص</span></div><div class="fact"><b>' + esc(recipe.difficulty || "—") + "</b><span>المستوى</span></div></div>" +
+      (reviews.length ? '<div class="notice"><b>نقاط تحتاج مراجعة:</b><ul>' + reviews.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "") +
+      '<div class="cols"><aside class="stack"><div class="sec-h"><h2>المقادير</h2>' +
+      (canScale ? '<div class="servings"><button type="button" id="minus" aria-label="تقليل الحصص">−</button><b>' +
+        toAr(servings,0) + ' أشخاص</b><button type="button" id="plus" aria-label="زيادة الحصص">+</button></div>' :
+        '<p class="hint">عدد الحصص غير موثّق؛ المقادير معروضة دون تغيير.</p>') +
+      "</div>" + ingredientsHTML(factor) + '</aside><section class="stack"><div class="sec-h"><h2>طريقة التحضير</h2>' +
+      '<p class="hint">اضغط على الخطوة لتعليمها كمنتهية</p></div>' + stepCards() + "</section></div>" +
+      (extrasHTML() ? '<div class="sec-h"><h2>معلومات إضافية</h2></div><div class="extras">' + extrasHTML() + "</div>" : "") +
+      (recipe.source_url ? '<p class="source"><a href="' + esc(recipe.source_url) + '" target="_blank" rel="noopener">مشاهدة الفيديو الأصلي على YouTube ↗</a></p>' : "");
 
-  const draw = () => {
-    const k = n / r.servings;
-    const extras = extrasHTML();
-    root.innerHTML = `
-      <a class="back" href="index.html">← كل الوصفات</a>
-      <div class="r-head">
-        ${r.sample ? '<span class="tag sample">وصفة تجريبية</span> ' : ""}<span class="tag">${esc(r.category)}</span>
-        <h1>${esc(r.title)}</h1><p>${esc(r.summary)}</p>
-        ${(r.tags || []).length ? `<div class="mini-tags">${r.tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</div>` : ""}
-      </div>
-      <div class="actions">
-        <button class="chip" id="print">🖨 طباعة</button>
-        <button class="chip" id="share">🔗 مشاركة</button>
-      </div>
-      <div class="facts">
-        <div class="fact"><b>${toAr(r.prep_min)} د</b><span>تحضير</span></div>
-        <div class="fact"><b>${toAr(r.cook_min)} د</b><span>طبخ</span></div>
-        <div class="fact"><b>${toAr(r.servings)}</b><span>أشخاص</span></div>
-        <div class="fact"><b>${esc(r.difficulty)}</b><span>المستوى</span></div>
-      </div>
-      ${r.needs_review?.length ? `<div class="notice"><b>للمراجعة:</b> ${r.needs_review.map(esc).join(" • ")}</div>` : ""}
-      <div class="cols">
-        <aside class="stack">
-          <div class="sec-h"><h2>المقادير</h2>
-            <div class="servings"><button id="minus" aria-label="أقل">−</button><b>${toAr(n)} أشخاص</b><button id="plus" aria-label="أكثر">+</button></div></div>
-          ${ingredientsHTML(k)}
-        </aside>
-        <section class="stack">
-          <div class="sec-h"><h2>طريقة التحضير</h2><p class="hint">اضغط على الخطوة لتعليمها كمنتهية</p></div>
-          ${stepsHTML()}
-        </section>
-      </div>
-      ${extras ? `<div class="sec-h"><h2>معلومات إضافية</h2></div><div class="extras">${extras}</div>` : ""}
-      ${r.source_url ? `<p class="source"><a href="${esc(r.source_url)}" target="_blank" rel="noopener">شاهد الفيديو الأصلي ↗</a></p>` : ""}`;
-
-    const toggle = (el) => {
-      const i = Number(el.dataset.i);
-      done.has(i) ? done.delete(i) : done.add(i);
-      draw();
-    };
-    root.querySelectorAll(".steps li").forEach((el) => {
-      el.addEventListener("click", () => toggle(el));
-      el.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(el); } });
+    root.querySelectorAll(".steps li").forEach((li) => {
+      const toggle = () => { const i = Number(li.dataset.step); if (done.has(i)) done.delete(i); else done.add(i); draw(); };
+      li.addEventListener("click", toggle);
+      li.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } });
     });
-    root.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { chosen[b.dataset.choice] = b.dataset.opt; draw(); }));
-    document.getElementById("print").onclick = () => window.print();
-    document.getElementById("share").onclick = async () => {
-      const d = { title: r.title, url: location.href };
-      try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(location.href); document.getElementById("share").textContent = "✓ تم نسخ الرابط"; } } catch (_) {}
-    };
-    document.getElementById("minus").onclick = () => { if (n > 1) { n--; draw(); } };
-    document.getElementById("plus").onclick = () => { n++; draw(); };
-  };
+    root.querySelectorAll(".source-time").forEach((a) => a.addEventListener("click",(e) => e.stopPropagation()));
+    root.querySelectorAll(".tab").forEach((b) => b.addEventListener("click",() => { selected[b.dataset.choice] = b.dataset.option; draw(); }));
+    const print = document.getElementById("print");
+    if (print) print.addEventListener("click",() => window.print());
+    const share = document.getElementById("share");
+    if (share) share.addEventListener("click",async () => {
+      try {
+        if (navigator.share) await navigator.share({title:recipe.title,url:location.href});
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(location.href); share.textContent = "✓ تم نسخ الرابط"; }
+        else share.textContent = "انسخ الرابط من شريط العنوان";
+      } catch (_) {}
+    });
+    const minus = document.getElementById("minus"), plus = document.getElementById("plus");
+    if (minus) minus.addEventListener("click",() => { if (servings > 1) { servings--; draw(); } });
+    if (plus) plus.addEventListener("click",() => { servings++; draw(); });
+  }
   draw();
 })();

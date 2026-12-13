@@ -1,19 +1,51 @@
-# موقع الوصفات
+# مطبخنا — مكتبة وصفات شخصية
 
-موقع ثابت (HTML/CSS/JS) بالعربي. كل الوصفات في `data/recipes.json`، ومنشور على GitHub Pages.
+موقع عربي RTL مبني بـ HTML وCSS وJavaScript، ومنشور عبر GitHub Pages.
 
-## إضافة وصفات من فيديوهات (كله تلقائي على GitHub، مفيش حاجة على جهازك)
-1. **مرة واحدة:** اعمل مفتاح مجاني من https://aistudio.google.com/apikey، وضيفه في المستودع:
-   Settings ← Secrets and variables ← Actions ← New repository secret، الاسم `GEMINI_API_KEY`.
-2. حط لينكات يوتيوب في `links.txt` (لينك في كل سطر) واعمل Commit من موقع GitHub.
-3. الـ workflow "Extract recipes from videos" بيشتغل لوحده: Gemini يسمع الفيديو ويطلع الوصفة، وتتضاف في `data/recipes.json`، والموقع يتحدّث.
-   (ممكن تشغّله يدويًا من تبويب Actions.)
-4. أي حاجة مش واضحة في الفيديو بتظهر في صندوق "للمراجعة" في صفحة الوصفة. راجعها مع الفيديو وعدّل الملف.
+## دورة العمل: فيديو ← مسودة ← مراجعة ← نشر
 
-الفيديوهات لازم تكون **عامة** (مش خاصة ولا غير مدرجة). لو فيديو فشل، السبب في `drafts/failures.json`.
+1. أضف رابط YouTube عامًا في ملف links.txt (رابط واحد في كل سطر) ثم اعمل Commit.
+2. يعمل Workflow باسم Extract recipes into review drafts ويحلل الفيديو باستخدام Gemini.
+3. تُحفظ النتيجة في drafts/VIDEO_ID.json بحالة pending_review. لا تُضاف الوصفة إلى الموقع ولا تُنشر تلقائيًا.
+4. افتح ملف المسودة وراجع الاسم والمقادير والوحدات وترتيب الخطوات وأي ملاحظات. لا تملأ القيم المجهولة بالتخمين. احذف عناصر needs_review فقط بعد التحقق منها من الفيديو.
+5. من GitHub ثم Actions ثم Approve or reject recipe drafts ثم Run workflow، أدخل معرّف الفيديو ذي 11 حرفًا واختر approve أو reject.
+6. الاعتماد يضيف الوصفات إلى data/recipes.json وينشئ نسخة في drafts/approved/. الرفض ينقل الملف إلى drafts/rejected/.
 
-## تشغيل محلي (اختياري)
-`python -m http.server 8000` ثم افتح http://localhost:8000
+يمنع سكربت الاعتماد النشر إذا بقيت أي نقطة في needs_review أو إذا كانت الوصفة غير سليمة. يمكن ترك الوقت أو عدد الحصص null عندما لا يذكرها الفيديو؛ لا تخترع قيمة لإكمال الوصفة.
 
-## شكل الوصفة
-`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, video_id, ingredients[{group, name, amount, unit, note}], steps[{section, choice, option, text, timer_min, timer_max}], tags[], equipment[], tips[], variations[], storage, serving_tip, needs_review[]`
+## الدقة والتوثيق
+
+- لا تخمين للمقادير أو الأوقات أو عدد الحصص.
+- كل مقدار وخطوة يمكن أن يتضمنا start_seconds وsource_evidence. إذا لم يكن موضع المعلومة واضحًا، يظل التوقيت null.
+- روابط التوقيت تفتح الفيديو عند موضع المعلومة عندما يكون موثقًا.
+- الصور المعروضة صور مصغّرة من فيديو YouTube الأصلي، وليست صورًا مولّدة أو ضمانًا لظهور الطبق النهائي.
+- المقادير لا تُقرّب تلقائيًا لأقرب ربع. عند غياب عدد الحصص، لا يظهر تحكم مضاعفة المقادير.
+
+## إعادة المحاولة والتقارير
+
+- الفيديو الذي فشل يُسجل في drafts/failures.json مع سبب الفشل وعدد المحاولات.
+- عند تشغيل Workflow مرة أخرى، يعيد النظام محاولة الروابط الفاشلة، ويتخطى الوصفات المنشورة والمسودات الموجودة.
+- drafts/batch-report.json يلخص الدفعة الأخيرة، ويظهر ملخص كذلك داخل GitHub Actions.
+- إذا فشل فيديو واحد، تُحفظ المسودات والتقارير أولًا ثم تظهر حالة Workflow كفشل جزئي، حتى لا تضيع النتائج الناجحة.
+
+## الإعداد
+
+1. أنشئ مفتاح Gemini من https://aistudio.google.com/apikey.
+2. أضفه إلى Settings ثم Secrets and variables ثم Actions باسم GEMINI_API_KEY.
+3. اختياريًا أضف Repository Variable باسم GEMINI_MODEL لتغيير النموذج. القيمة الافتراضية في السكربت gemini-3.8-flash.
+
+## التحقق والتشغيل المحلي
+
+    python3 tools/validate.py
+    python3 tools/validate.py --include-drafts
+    python3 -m http.server 8000
+
+ثم افتح http://localhost:8000.
+
+## بنية المشروع
+
+- data/recipes.json: الوصفات المعتمدة المنشورة فقط.
+- drafts/: المسودات والتقارير وسجل الوصفات المعتمدة أو المرفوضة.
+- tools/extract_recipes.py: استخراج الفيديوهات إلى مسودات.
+- tools/approve_draft.py: بوابة اعتماد يدوية أو رفض مسودة.
+- tools/validate.py: تحقق بنيوي صارم قبل النشر.
