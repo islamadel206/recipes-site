@@ -80,32 +80,36 @@
   });
   document.head.appendChild(ld);
 
-  // المكونات حسب المجموعة
+  // ---------- كروت المكونات: كارت لكل مجموعة ----------
   function ingredientsHTML(k) {
     const groups = new Map();
     r.ingredients.forEach((i) => { const g = i.group || ""; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
     const grouped = [...groups.keys()].some((g) => g);
     return [...groups.entries()].map(([g, items]) => `
-      ${grouped ? `<h3 class="grp">${esc(g || "مكونات أخرى")}</h3>` : ""}
-      <ul class="ing">${items.map((i) => `<li><span>${esc(i.name)}${i.note ? " <small>(" + esc(i.note) + ")</small>" : ""}</span>
-        <span class="q">${i.amount == null ? "" : fmt(i.amount * k) + " "}${esc(i.unit || "")}</span></li>`).join("")}</ul>`).join("");
+      <article class="card2">
+        <header class="card2-h"><h3>${esc(g || (grouped ? "مكونات أخرى" : "المكونات"))}</h3><span class="count">${toAr(items.length)}</span></header>
+        <ul class="ing">${items.map((i) => `<li><span>${esc(i.name)}${i.note ? " <small>(" + esc(i.note) + ")</small>" : ""}</span>
+          <span class="q">${i.amount == null ? "" : fmt(i.amount * k) + " "}${esc(i.unit || "")}</span></li>`).join("")}</ul>
+      </article>`).join("");
   }
 
-  // الخطوات: عناوين أقسام + بدائل (تبويبات)
+  // ---------- كروت الخطوات: كارت لكل مرحلة، وكارت للبدائل ----------
   function stepsHTML() {
-    const blocks = [];
+    // تجميع: مراحل (قسم) وبدائل (choice)
+    const cards = [];
     r.steps.forEach((s, idx) => {
       const step = { ...s, idx };
-      const last = blocks[blocks.length - 1];
+      const last = cards[cards.length - 1];
       if (s.choice) {
-        if (last && last.choice === s.choice) {
-          (last.options[s.option || "—"] ||= []).push(step);
-        } else blocks.push({ choice: s.choice, options: { [s.option || "—"]: [step] } });
-      } else blocks.push({ step });
+        if (last && last.type === "choice" && last.title === s.choice) (last.options[s.option] ||= []).push(step);
+        else cards.push({ type: "choice", title: s.choice, options: { [s.option]: [step] } });
+      } else {
+        const sec = s.section || "";
+        if (last && last.type === "sec" && last.title === sec) last.steps.push(step);
+        else cards.push({ type: "sec", title: sec, steps: [step] });
+      }
     });
-    let num = 0, lastSection = null, out = "", inList = false;
-    const openList = () => { if (!inList) { out += '<ol class="steps">'; inList = true; } };
-    const closeList = () => { if (inList) { out += "</ol>"; inList = false; } };
+    let num = 0, stage = 0;
     const li = (s) => {
       num++;
       const t = timerText(s);
@@ -113,28 +117,41 @@
         <span class="num">${done.has(s.idx) ? "✓" : toAr(num)}</span>
         <div>${esc(s.text)}${t ? `<br><span class="timer">⏲ ${t}</span>` : ""}</div></li>`;
     };
-    for (const b of blocks) {
-      if (b.choice) {
-        closeList();
-        const names = Object.keys(b.options);
-        const cur = chosen[b.choice] && b.options[chosen[b.choice]] ? chosen[b.choice] : names[0];
-        out += `<div class="choice"><div class="choice-h">${esc(b.choice)}<small>اختر طريقة واحدة</small></div>
-          <div class="tabs" role="tablist">${names.map((o) => `<button role="tab" class="tab" aria-selected="${o === cur}" data-choice="${esc(b.choice)}" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
-          <ol class="steps">${b.options[cur].map(li).join("")}</ol></div>`;
-        lastSection = null;
-      } else {
-        const sec = b.step.section || null;
-        if (sec !== lastSection) { closeList(); if (sec) out += `<h3 class="grp">${esc(sec)}</h3>`; lastSection = sec; }
-        openList();
-        out += li(b.step);
+    const prog = (steps) => `<span class="count">${toAr(steps.filter((x) => done.has(x.idx)).length)}/${toAr(steps.length)}</span>`;
+    const multi = cards.length > 1;
+    return cards.map((c) => {
+      if (c.type === "choice") {
+        stage++;
+        const names = Object.keys(c.options);
+        const cur = chosen[c.title] && c.options[chosen[c.title]] ? chosen[c.title] : names[0];
+        const steps = c.options[cur];
+        return `<article class="card2 choice">
+          <header class="card2-h"><span class="stage">${toAr(stage)}</span><h3>${esc(c.title)}</h3><span class="badge">اختر طريقة واحدة</span></header>
+          <div class="tabs" role="tablist">${names.map((o) => `<button role="tab" class="tab" aria-selected="${o === cur}" data-choice="${esc(c.title)}" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+          <ol class="steps">${steps.map(li).join("")}</ol></article>`;
       }
-    }
-    closeList();
-    return out;
+      stage++;
+      return `<article class="card2">
+        ${c.title || multi ? `<header class="card2-h"><span class="stage">${toAr(stage)}</span><h3>${esc(c.title || "خطوات")}</h3>${prog(c.steps)}</header>` : ""}
+        <ol class="steps">${c.steps.map(li).join("")}</ol></article>`;
+    }).join("");
+  }
+
+  function extrasHTML() {
+    const card = (title, icon, body) => `<article class="card2 extra"><header class="card2-h"><span class="ico">${icon}</span><h3>${title}</h3></header>${body}</article>`;
+    const ul = (arr) => `<ul class="tips">${arr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    return [
+      r.tips?.length ? card("نصائح", "💡", ul(r.tips)) : "",
+      r.variations?.length ? card("تنويعات", "🔀", ul(r.variations)) : "",
+      r.equipment?.length ? card("الأدوات", "🍳", ul(r.equipment)) : "",
+      r.storage ? card("التخزين", "🧊", `<p>${esc(r.storage)}</p>`) : "",
+      r.serving_tip ? card("التقديم", "🍽", `<p>${esc(r.serving_tip)}</p>`) : "",
+    ].join("");
   }
 
   const draw = () => {
     const k = n / r.servings;
+    const extras = extrasHTML();
     root.innerHTML = `
       <a class="back" href="index.html">← كل الوصفات</a>
       <div class="r-head">
@@ -154,23 +171,18 @@
       </div>
       ${r.needs_review?.length ? `<div class="notice"><b>للمراجعة:</b> ${r.needs_review.map(esc).join(" • ")}</div>` : ""}
       <div class="cols">
-        <aside class="panel">
-          <h2>المقادير</h2>
-          <div class="servings"><button id="minus" aria-label="أقل">−</button><b>${toAr(n)} أشخاص</b><button id="plus" aria-label="أكثر">+</button></div>
+        <aside class="stack">
+          <div class="sec-h"><h2>المقادير</h2>
+            <div class="servings"><button id="minus" aria-label="أقل">−</button><b>${toAr(n)} أشخاص</b><button id="plus" aria-label="أكثر">+</button></div></div>
           ${ingredientsHTML(k)}
-          ${r.equipment?.length ? `<h3 class="grp">الأدوات</h3><ul class="plain">${r.equipment.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
         </aside>
-        <section class="panel">
-          <h2>طريقة التحضير</h2>
-          <p class="hint">اضغط على الخطوة لتعليمها كمنتهية</p>
+        <section class="stack">
+          <div class="sec-h"><h2>طريقة التحضير</h2><p class="hint">اضغط على الخطوة لتعليمها كمنتهية</p></div>
           ${stepsHTML()}
-          ${r.tips?.length ? `<h2>نصائح</h2><ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-          ${r.variations?.length ? `<h2>تنويعات</h2><ul class="tips">${r.variations.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-          ${r.storage ? `<h2>التخزين</h2><p>${esc(r.storage)}</p>` : ""}
-          ${r.serving_tip ? `<h2>التقديم</h2><p>${esc(r.serving_tip)}</p>` : ""}
-          ${r.source_url ? `<p><a href="${esc(r.source_url)}" target="_blank" rel="noopener">شاهد الفيديو الأصلي ↗</a></p>` : ""}
         </section>
-      </div>`;
+      </div>
+      ${extras ? `<div class="sec-h"><h2>معلومات إضافية</h2></div><div class="extras">${extras}</div>` : ""}
+      ${r.source_url ? `<p class="source"><a href="${esc(r.source_url)}" target="_blank" rel="noopener">شاهد الفيديو الأصلي ↗</a></p>` : ""}`;
 
     const toggle = (el) => {
       const i = Number(el.dataset.i);

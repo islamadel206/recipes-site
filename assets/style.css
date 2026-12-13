@@ -77,3 +77,31 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);text-a
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media print{.tabs{display:none}}
 .panel h2:not(:first-child){margin-top:28px}
+
+/* ===== كروت منفصلة ===== */
+.cols{align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 2px}
+.sec-h h2{font-family:"Cairo",sans-serif;font-size:1.35rem;margin:0}
+.sec-h .hint{margin:0}
+.sec-h .servings{margin:0}
+.card2{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:16px;padding:14px 18px 8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card2.choice{border-top-style:dashed;border-style:dashed;border-top-width:4px;border-color:var(--accent);background:var(--bg)}
+.card2.extra{border-top-color:var(--ok)}
+.card2-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card2-h h3{flex:1;margin:0;font-family:"Cairo",sans-serif;font-size:1.05rem}
+.count{background:var(--soft);color:var(--accent);border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700;font-family:"Cairo",sans-serif}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700}
+.stage{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-family:"Cairo",sans-serif}
+.ico{font-size:1.2rem}
+.card2 .ing li{padding:8px 0}
+.card2 .steps li{padding-bottom:14px}
+.card2 .tips{margin:0 0 8px;padding:0 18px 0 0}
+.card2 p{margin:0 0 10px}
+.card2 .tabs{margin-bottom:12px}
+.extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px}
+.source{text-align:center;margin:0 0 48px}
+.sec-h + .extras{margin-top:10px}
+.cols + .sec-h{margin-top:8px}
+@media(min-width:860px){.cols{grid-template-columns:360px 1fr}}
+.extras{align-items:start}
