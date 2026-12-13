@@ -155,7 +155,7 @@ def apply(recipe, result, segments):
         "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"])
                                   if item.get("timestamp_source") not in ("youtube_caption","vidiq_transcript","gemini_video","manual_verified") or item.get("start_seconds") is None],
         "unmatched_steps": [i for i, item in enumerate(new["steps"])
-                            if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
+                            if item.get("timestamp_source") not in ("youtube_caption","vidiq_transcript","gemini_video","manual_verified") or item.get("start_seconds") is None],
     }
     return new, report
 
@@ -166,7 +166,7 @@ def update_timestamp_review(recipe):
     notes = [note for note in notes
              if not (isinstance(note, str) and note.startswith("فيه ") and AUTO_TIMESTAMP_NOTE in note)]
     missing = sum(1 for item in recipe.get("ingredients", []) + recipe.get("steps", [])
-                  if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified")
+                  if item.get("timestamp_source") not in ("youtube_caption","vidiq_transcript","gemini_video","manual_verified")
                   or item.get("start_seconds") is None
                   or not str(item.get("source_evidence") or "").strip())
     if missing:
@@ -268,7 +268,7 @@ def apply_gemini(recipe, result):
         matched_steps += 1
         previous = seconds
 
-    valid = ("youtube_caption", "gemini_video", "manual_verified")
+    valid = ("youtube_caption", "vidiq_transcript", "gemini_video", "manual_verified")
     stats = {
         "ingredients_matched": matched_ingredients,
         "ingredients_total": len(new.get("ingredients", [])),
@@ -340,7 +340,7 @@ def requested_ids():
     return caption_ids | refresh_ids
 
 def timestamp_stats(recipe):
-    valid = ("youtube_caption", "gemini_video", "manual_verified")
+    valid = ("youtube_caption", "vidiq_transcript", "gemini_video", "manual_verified")
     ingredients = recipe.get("ingredients", [])
     steps = recipe.get("steps", [])
     missing_ingredients = [i for i, item in enumerate(ingredients)
@@ -481,7 +481,7 @@ def main():
             step_items = [item for recipe in recipes for item in recipe.get("steps", [])]
             draft["timestamp_coverage"] = {
                 "ingredients": [sum(1 for item in ingredient_items if item.get("timestamp_source") in ("youtube_caption","vidiq_transcript","manual_verified") and item.get("start_seconds") is not None), len(ingredient_items)],
-                "steps": [sum(1 for item in step_items if item.get("timestamp_source") in ("youtube_caption","manual_verified") and item.get("start_seconds") is not None), len(step_items)]
+                "steps": [sum(1 for item in step_items if item.get("timestamp_source") in ("youtube_caption","vidiq_transcript","manual_verified") and item.get("start_seconds") is not None), len(step_items)]
             }
             draft["timestamp_method"] = "uploaded_caption_file_or_caption_provider"
             draft["timestamp_synced_at"] = now()
