@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "recipes.json"
 DRAFT_DIR = ROOT / "drafts"
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-TIMESTAMP_SOURCES = ("youtube_caption", "gemini_video", "manual_verified")
+TIMESTAMP_SOURCES = ("youtube_caption", "vidiq_transcript", "gemini_video", "manual_verified")
 
 def is_number(value):
     return isinstance(value,(int,float)) and not isinstance(value,bool)

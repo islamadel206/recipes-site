@@ -88,7 +88,7 @@
           "group": "خليط البيض",
           "start_seconds": 61,
           "source_evidence": "كسرت بيضتين في حاجة مسطحة",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "فلفل أسود",
@@ -97,7 +97,7 @@
           "group": "خليط البيض",
           "start_seconds": 61,
           "source_evidence": "رشة فلفل اسود وشوية حليب صغيرين",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "حليب",
@@ -107,7 +107,7 @@
           "group": "خليط البيض",
           "start_seconds": 61,
           "source_evidence": "شوية حليب صغيرين وقلبتهم كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بقسماط ناعم",
@@ -116,7 +116,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "كوباية ونص بقسماط ناعم",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "دقيق",
@@ -125,7 +125,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "عليها نص كوباية دقيق",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "نشا",
@@ -134,7 +134,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "وربع كوباية نشا عشان تزود القرمشة",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "ملح",
@@ -143,7 +143,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "والتوابل معلقة كبيرة ملح",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "فلفل أسود",
@@ -152,7 +152,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "ومعلقة صغيرة اسود",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بابريكا",
@@ -161,7 +161,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "ومعلقة كبيرة بابريكا",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "شطة بودرة",
@@ -170,7 +170,7 @@
           "group": "التغليف",
           "start_seconds": 78,
           "source_evidence": "وشطة على حسب بتحبوها حراقة قد ايه",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "زعتر مجفف",
@@ -179,7 +179,7 @@
           "group": "التغليف",
           "start_seconds": 94,
           "source_evidence": "ومعلقتين صغيرين زعتر مجفف",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "زيت نباتي للقلي أو للدهن",
@@ -221,7 +221,7 @@
           "uses_group": "خليط البيض",
           "start_seconds": 61,
           "source_evidence": "كسرت بيضتين في حاجة مسطحة وحطيت عليها رشة فلفل اسود وشوية حليب صغيرين",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "اخلط مكونات خلطة البانيه كلها في طبق واسع.",
@@ -229,7 +229,7 @@
           "uses_group": "التغليف",
           "start_seconds": 94,
           "source_evidence": "قلبت كل ده كويس في بعضه بايدي",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "طلّع الفراخ من التتبيلة وغمّسها في خليط البيض.",
@@ -237,7 +237,7 @@
           "uses_group": "خليط البيض",
           "start_seconds": 94,
           "source_evidence": "الاول حطيتها في البيض وغطيتها به كويس من الناحيتين",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "انقلها لخلطة البانيه واضغط عليها بإيدك عشان القشرة تمسك.",
@@ -245,7 +245,7 @@
           "uses_group": "التغليف",
           "start_seconds": 112,
           "source_evidence": "نقلتها على ميكس البقسماط والدقيق وغطيتها كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "اقلي البانيه في زيت مش كتير على نار هادية لمتوسطة، وقلّبه في النص لحد ما يستوي ويبقى دهبي. صفّيه على مناديل.",
@@ -380,7 +380,7 @@
           "note": "يمكن استبدالها بالشطة أو البابريكا",
           "start_seconds": 48,
           "source_evidence": "حطيت هوت صوص",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "دقيق",
@@ -389,7 +389,7 @@
           "group": "التغليف",
           "start_seconds": 64,
           "source_evidence": "جبت طبقين حطيت في طبق كوباية دقيق",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "ملح",
@@ -399,7 +399,7 @@
           "note": "ممسوحة",
           "start_seconds": 80,
           "source_evidence": "الدقيق الواحدة دي حطيت معلقة صغيرة ممسوحة ملح",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "فلفل أسود",
@@ -408,7 +408,7 @@
           "group": "التغليف",
           "start_seconds": 80,
           "source_evidence": "ونص معلقة صغيرة فلفل أسود",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بودرة ثوم",
@@ -417,7 +417,7 @@
           "group": "التغليف",
           "start_seconds": 80,
           "source_evidence": "ومعلقة صغيرة بودرة ثوم",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بودرة بصل",
@@ -426,7 +426,7 @@
           "group": "التغليف",
           "start_seconds": 80,
           "source_evidence": "ومعلقة صغيرة بودرة بصل",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بابريكا",
@@ -436,7 +436,7 @@
           "note": "ممتلئة",
           "start_seconds": 80,
           "source_evidence": "ومعلقة صغيرة مليانة بابريكا",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "شطة مجففة",
@@ -446,7 +446,7 @@
           "note": "اختياري",
           "start_seconds": 80,
           "source_evidence": "وقدها شطة عشان عايزها حراقة",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بقسماط خشن (كرسبي بانيه)",
@@ -456,7 +456,7 @@
           "note": "نصف كمية الدقيق",
           "start_seconds": 97,
           "source_evidence": "ده بيسموه بقسماط خشن أو كرسبي البانيه",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "بيض",
@@ -465,7 +465,7 @@
           "group": "خليط البيض",
           "start_seconds": 97,
           "source_evidence": "في بولا تانية حطيت تلات بيضات",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "فلفل أسود",
@@ -474,7 +474,7 @@
           "group": "خليط البيض",
           "start_seconds": 97,
           "source_evidence": "عليهم ربع معلقة فلفل أسود وضربتهم كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "name": "زيت نباتي",
@@ -574,7 +574,7 @@
           "uses_group": "تتبيلة الستربس",
           "start_seconds": 64,
           "source_evidence": "غطيت البولة وشيلتها في الثلاجة",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "اخلط الدقيق والتوابل والبقسماط الخشن في طبق واسع.",
@@ -582,7 +582,7 @@
           "uses_group": "التغليف",
           "start_seconds": 97,
           "source_evidence": "حطيت منه قد نص كمية الدقيق وقلبت الخلطة دي كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "اخفق البيض مع ربع ملعقة صغيرة فلفل أسود.",
@@ -590,7 +590,7 @@
           "uses_group": "خليط البيض",
           "start_seconds": 97,
           "source_evidence": "في بولا تانية حطيت تلات بيضات عليهم ربع معلقة فلفل أسود",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "طلّع الفراخ من التتبيلة وتخلّص من اللبن الزيادة، وبعدها غلّفها بخلطة الكرسبي.",
@@ -598,7 +598,7 @@
           "uses_group": "التغليف",
           "start_seconds": 113,
           "source_evidence": "طلعت القطع من البولة وهزيتها عشان أوقع الرايب الزيادة وغطيتها كويس بخلطة الدقيق الأول",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "غمّس الفراخ في البيض وصفّي الزيادة.",
@@ -606,7 +606,7 @@
           "uses_group": "خليط البيض",
           "start_seconds": 113,
           "source_evidence": "بعدين حطيتها في البيض وغطيتها برضه بالبيض كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "رجّعها لخلطة الكرسبي واضغط عليها عشان تتغطى كويس.",
@@ -614,7 +614,7 @@
           "uses_group": "التغليف",
           "start_seconds": 130,
           "source_evidence": "حطيتها في خلطة الدقيق تاني وغطيتها بيها كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "سيب الستربس في التلاجة نص ساعة عشان التغليفة تمسك.",
@@ -622,7 +622,7 @@
           "timer_min": 30,
           "start_seconds": 147,
           "source_evidence": "تشيلوها نص ساعة في الثلاجة عشان القشرة تلزق كويس",
-          "timestamp_source": "youtube_caption"
+          "timestamp_source": "vidiq_transcript"
         },
         {
           "text": "سخّن الزيت على نار متوسطة واختبره بقطعة صغيرة من العجين.",

@@ -108,14 +108,14 @@ def apply(recipe, result, segments):
 
     # Preserve manually verified and original Gemini extraction timestamps.
     # A source-timed caption match can replace these below.
-    preserved = ("manual_verified", "gemini_video", "youtube_caption")
+    preserved = ("manual_verified", "gemini_video", "youtube_caption", "vidiq_transcript")
     for item in new["ingredients"] + new["steps"]:
         if item.get("timestamp_source") not in preserved:
             clear_timestamp(item)
 
     matched_ingredients = 0
     for index, item in enumerate(new["ingredients"]):
-        if item.get("timestamp_source") in ("manual_verified", "gemini_video", "youtube_caption") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+        if item.get("timestamp_source") in ("manual_verified", "gemini_video", "youtube_caption", "vidiq_transcript") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
             matched_ingredients += 1
         elif set_segment(item, ingredients_map.get(index), segments):
             matched_ingredients += 1
@@ -124,7 +124,7 @@ def apply(recipe, result, segments):
     rejected_order = []
     previous = -1
     for index, item in enumerate(new["steps"]):
-        if item.get("timestamp_source") in ("manual_verified", "gemini_video") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+        if item.get("timestamp_source") in ("manual_verified", "gemini_video", "vidiq_transcript") and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
             candidate_seconds = item["start_seconds"]
             if candidate_seconds < previous:
                 rejected_order.append(index)
@@ -153,7 +153,7 @@ def apply(recipe, result, segments):
         "steps_total": len(new["steps"]),
         "steps_rejected_out_of_order": rejected_order,
         "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"])
-                                  if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
+                                  if item.get("timestamp_source") not in ("youtube_caption","vidiq_transcript","gemini_video","manual_verified") or item.get("start_seconds") is None],
         "unmatched_steps": [i for i, item in enumerate(new["steps"])
                             if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
     }
@@ -221,7 +221,7 @@ def collect_gemini(result, key, count):
 def apply_gemini(recipe, result):
     """Apply second-level timings returned by Gemini after inspecting the actual video."""
     new = copy.deepcopy(recipe)
-    trusted = ("youtube_caption", "gemini_video", "manual_verified")
+    trusted = ("youtube_caption", "vidiq_transcript", "gemini_video", "manual_verified")
     for item in new.get("ingredients", []) + new.get("steps", []):
         # Legacy records with a Gemini time and evidence predate timestamp_source.
         if item.get("timestamp_source") is None and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
@@ -480,7 +480,7 @@ def main():
             ingredient_items = [item for recipe in recipes for item in recipe.get("ingredients", [])]
             step_items = [item for recipe in recipes for item in recipe.get("steps", [])]
             draft["timestamp_coverage"] = {
-                "ingredients": [sum(1 for item in ingredient_items if item.get("timestamp_source") in ("youtube_caption","manual_verified") and item.get("start_seconds") is not None), len(ingredient_items)],
+                "ingredients": [sum(1 for item in ingredient_items if item.get("timestamp_source") in ("youtube_caption","vidiq_transcript","manual_verified") and item.get("start_seconds") is not None), len(ingredient_items)],
                 "steps": [sum(1 for item in step_items if item.get("timestamp_source") in ("youtube_caption","manual_verified") and item.get("start_seconds") is not None), len(step_items)]
             }
             draft["timestamp_method"] = "uploaded_caption_file_or_caption_provider"

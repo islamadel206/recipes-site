@@ -61,6 +61,29 @@ class GeminiTimestampPreservationTests(unittest.TestCase):
         self.assertEqual(stats["unmatched_ingredients"], [])
         self.assertEqual(stats["unmatched_steps"], [])
 
+    def test_caption_pass_keeps_existing_vidiq_transcript_when_no_new_cues(self):
+        recipe = {
+            "ingredients": [{
+                "name": "نشا",
+                "start_seconds": 78,
+                "timestamp_source": "vidiq_transcript",
+                "source_evidence": "وربع كوباية نشا عشان تزود القرمشة"
+            }],
+            "steps": [{
+                "text": "اخلط خليط التغليف",
+                "start_seconds": 94,
+                "timestamp_source": "vidiq_transcript",
+                "source_evidence": "قلبت كل ده كويس في بعضه"
+            }]
+        }
+        updated, stats = apply(recipe, {"ingredients": [], "steps": []}, [])
+        self.assertEqual(updated["ingredients"][0]["start_seconds"], 78)
+        self.assertEqual(updated["steps"][0]["start_seconds"], 94)
+        self.assertEqual(updated["ingredients"][0]["timestamp_source"], "vidiq_transcript")
+        self.assertEqual(updated["steps"][0]["timestamp_source"], "vidiq_transcript")
+        self.assertEqual(stats["unmatched_ingredients"], [])
+        self.assertEqual(stats["unmatched_steps"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

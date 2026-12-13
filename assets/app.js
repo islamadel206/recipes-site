@@ -64,7 +64,7 @@
     return hours ? pad(hours) + ":" + pad(minutes) + ":" + pad(rest) : pad(minutes) + ":" + pad(rest);
   };
   const seekButton = (r, item, label) => {
-    const verified = item && ["youtube_caption","gemini_video","manual_verified"].includes(item.timestamp_source);
+    const verified = item && ["youtube_caption","vidiq_transcript","gemini_video","manual_verified"].includes(item.timestamp_source);
     const at = verified ? videoSeconds(item.start_seconds) : null;
     return r.video_id && at != null
       ? '<button type="button" class="source-time" data-seek="' + at + '" aria-label="' + esc(label + " عند " + clock(at)) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(at) + "</bdi></button>"

@@ -102,13 +102,13 @@ class TimestampCaptionTests(unittest.TestCase):
         pane = recipes["crispy-chicken-pane"]
         pane_coating = [item for item in pane["ingredients"] if item.get("group") == "التغليف"]
         self.assertEqual([item["start_seconds"] for item in pane_coating], [78, 78, 78, 78, 78, 78, 78, 94])
-        self.assertTrue(all(item["timestamp_source"] == "youtube_caption" for item in pane_coating))
+        self.assertTrue(all(item["timestamp_source"] == "vidiq_transcript" for item in pane_coating))
         self.assertEqual([step["start_seconds"] for step in pane["steps"][3:7]], [61, 94, 94, 112])
 
         strips = recipes["crispy-chicken-strips"]
         strips_coating = [item for item in strips["ingredients"] if item.get("group") == "التغليف"]
         self.assertEqual([item["start_seconds"] for item in strips_coating], [64, 80, 80, 80, 80, 80, 80, 97])
-        self.assertTrue(all(item["timestamp_source"] == "youtube_caption" for item in strips_coating))
+        self.assertTrue(all(item["timestamp_source"] == "vidiq_transcript" for item in strips_coating))
         egg_items = [item for item in strips["ingredients"] if item.get("group") == "خليط البيض"]
         self.assertEqual([item["start_seconds"] for item in egg_items], [97, 97])
         self.assertEqual([step["start_seconds"] for step in strips["steps"][2:9]], [64, 97, 97, 113, 113, 130, 147])
