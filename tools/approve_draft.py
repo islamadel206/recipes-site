@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DRAFTS = ROOT / "drafts"
 DATA = ROOT / "data" / "recipes.json"
 
+TIMESTAMP_SOURCES = ("youtube_caption", "gemini_video", "manual_verified")
+
 def now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
@@ -44,7 +46,7 @@ def main():
         for note in recipe.get("needs_review",[]): unresolved.append(title + ": " + str(note))
         for group in ("ingredients", "steps"):
             for index, item in enumerate(recipe.get(group, []), 1):
-                if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None:
+                if item.get("timestamp_source") not in TIMESTAMP_SOURCES or item.get("start_seconds") is None:
                     unresolved.append("%s: %s رقم %d محتاج توقيت متراجع من الفيديو." % (title, "المكوّن" if group == "ingredients" else "الخطوة", index))
                 elif not str(item.get("source_evidence") or "").strip():
                     unresolved.append("%s: %s رقم %d ناقصه دليل التوقيت." % (title, "المكوّن" if group == "ingredients" else "الخطوة", index))

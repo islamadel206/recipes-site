@@ -36,6 +36,27 @@ PROMPT = """مهمتك مطابقة كل مكوّن وكل خطوة مع مقط�
 {captions}
 """
 
+GEMINI_VIDEO_PROMPT = """راجع فيديو YouTube المرفق نفسه من البداية للنهاية. استخرج موضع ظهور/ذكر كل مكوّن وكل خطوة اعتمادًا على الفيديو والصوت، وليس على تخمين أو ترتيب قائمة المقادير.
+أعد JSON فقط بالشكل التالي:
+{{"ingredients":[{{"i":0,"start_seconds":0,"source_evidence":"اقتباس قصير مطابق لما قيل أو وصف واضح لما ظهر"}}],"steps":[{{"i":0,"start_seconds":0,"source_evidence":"اقتباس قصير مطابق لشرح الخطوة"}}]}}
+
+قواعد إلزامية:
+- start_seconds هو عدد صحيح بالثواني محسوب من بداية الفيديو نفسه، وليس رقم الدقيقة فقط ولا توقيتًا تقديريًا من ترتيب الوصفة.
+- لكل مكوّن اختر أول لحظة يذكره فيها الشيف بالاسم أو يذكر كميته في المجموعة الخاصة به. لو المكوّن لا يُذكر صوتيًا، استخدم أول لحظة يظهر فيها بوضوح أثناء إضافته أو استخدامه. المكوّن المتكرر في مجموعتين له توقيت مستقل لكل ظهور.
+- لكل خطوة اختر بداية تنفيذها الفعلية أو بداية شرحها المباشر، وليس توقيت المكوّنات الموجودة فيها فقط.
+- source_evidence لازم يكون دليلًا قصيرًا من الصوت/الفيديو يثبت الاختيار، لا تعيد صياغة نص الوصفة ولا تخترع اقتباسًا.
+- افحص التوقيت من شريط الفيديو نفسه. لا تستخدم 0 أو توقيتًا افتراضيًا. لا تخترع ثانية غير متأكد منها؛ استخدم null والدليل فارغًا عند عدم القدرة على تحديدها.
+- أعد عنصرًا لكل رقم في القوائم، وبنفس الفهرس i، ولا تحذف أي مكوّن أو خطوة.
+- توقيتات الخطوات يجب أن تكون متصاعدة أو متساوية حسب ترتيب الخطوات. لا تغيّر ترتيب الوصفة.
+- لا تغيّر أي نص أو مقدار أو وحدة أو خطوة؛ أعد التوقيتات والأدلة فقط.
+
+المقادير (الفهرس يبدأ من صفر):
+{ingredients}
+
+الخطوات (الفهرس يبدأ من صفر):
+{steps}
+"""
+
 def now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
@@ -130,7 +151,7 @@ def apply(recipe, result, segments):
         "steps_total": len(new["steps"]),
         "steps_rejected_out_of_order": rejected_order,
         "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"])
-                                  if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None],
+                                  if item.get("timestamp_source") not in ("youtube_caption","gemini_video","manual_verified") or item.get("start_seconds") is None],
         "unmatched_steps": [i for i, item in enumerate(new["steps"])
                             if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None],
     }
@@ -167,6 +188,100 @@ def map_recipe(recipe, url, segments):
     response = ex.call_gemini(url, prompt_for(recipe, segments))
     mapping = ex.parse_response(response)
     updated, stats = apply(recipe, mapping, segments)
+    if not same_except_timestamps(recipe, updated):
+        raise RuntimeError("تغيرت بيانات خارج حقول التوقيت؛ تم رفض التعديل")
+    update_timestamp_review(updated)
+    return updated, stats
+
+def prompt_for_gemini(recipe):
+    ingredients = []
+    for index, item in enumerate(recipe.get("ingredients", [])):
+        group = item.get("group") or "-"
+        ingredients.append("[%d] المجموعة=%s | %s" % (index, group, item.get("name", "")))
+    steps = ["[%d] %s" % (index, item.get("text", "")) for index, item in enumerate(recipe.get("steps", []))]
+    return GEMINI_VIDEO_PROMPT.format(ingredients="\\n".join(ingredients), steps="\\n".join(steps))
+
+def collect_gemini(result, key, count):
+    out = {}
+    for item in result.get(key, []) or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            index = int(item.get("i"))
+        except (TypeError, ValueError):
+            continue
+        seconds = ex.positive_int(item.get("start_seconds"))
+        evidence = str(item.get("source_evidence") or "").strip()
+        if 0 <= index < count and seconds is not None and seconds <= 36000 and evidence and index not in out:
+            out[index] = {"start_seconds": seconds, "source_evidence": evidence[:180]}
+    return out
+
+def apply_gemini(recipe, result):
+    """Apply second-level timings returned by Gemini after inspecting the actual video."""
+    new = copy.deepcopy(recipe)
+    trusted = ("youtube_caption", "manual_verified")
+    for item in new.get("ingredients", []) + new.get("steps", []):
+        if item.get("timestamp_source") not in trusted:
+            clear_timestamp(item)
+
+    ingredient_map = collect_gemini(result, "ingredients", len(new.get("ingredients", [])))
+    step_map = collect_gemini(result, "steps", len(new.get("steps", [])))
+
+    matched_ingredients = 0
+    for index, item in enumerate(new.get("ingredients", [])):
+        if item.get("timestamp_source") in trusted and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+            matched_ingredients += 1
+            continue
+        mapped = ingredient_map.get(index)
+        if mapped:
+            item.update(mapped)
+            item["timestamp_source"] = "gemini_video"
+            matched_ingredients += 1
+
+    matched_steps = 0
+    rejected_order = []
+    previous = -1
+    for index, item in enumerate(new.get("steps", [])):
+        mapped = None
+        if item.get("timestamp_source") in trusted and item.get("start_seconds") is not None and str(item.get("source_evidence") or "").strip():
+            mapped = {"start_seconds": item["start_seconds"], "source_evidence": item["source_evidence"]}
+            source = item.get("timestamp_source")
+        else:
+            mapped = step_map.get(index)
+            source = "gemini_video" if mapped else None
+        if not mapped:
+            continue
+        seconds = mapped["start_seconds"]
+        if seconds < previous:
+            rejected_order.append(index)
+            if source == "gemini_video":
+                clear_timestamp(item)
+            continue
+        if source == "gemini_video":
+            item.update(mapped)
+            item["timestamp_source"] = "gemini_video"
+        matched_steps += 1
+        previous = seconds
+
+    valid = ("youtube_caption", "gemini_video", "manual_verified")
+    stats = {
+        "ingredients_matched": matched_ingredients,
+        "ingredients_total": len(new.get("ingredients", [])),
+        "steps_matched": matched_steps,
+        "steps_total": len(new.get("steps", [])),
+        "steps_rejected_out_of_order": rejected_order,
+        "unmatched_ingredients": [i for i, item in enumerate(new.get("ingredients", []))
+                                  if item.get("timestamp_source") not in valid or item.get("start_seconds") is None
+                                  or not str(item.get("source_evidence") or "").strip()],
+        "unmatched_steps": [i for i, item in enumerate(new.get("steps", []))
+                            if item.get("timestamp_source") not in valid or item.get("start_seconds") is None
+                            or not str(item.get("source_evidence") or "").strip()],
+    }
+    return new, stats
+
+def map_gemini_video(recipe, url):
+    response = ex.parse_response(ex.call_gemini(url, prompt_for_gemini(recipe)))
+    updated, stats = apply_gemini(recipe, response)
     if not same_except_timestamps(recipe, updated):
         raise RuntimeError("تغيرت بيانات خارج حقول التوقيت؛ تم رفض التعديل")
     update_timestamp_review(updated)
@@ -240,14 +355,25 @@ def main():
         entry = {"recipe": recipe.get("id"), "title": recipe.get("title"),
                  "video_id": video_id, "location": recipe_label}
         try:
-            caption_data = captions_for(video_id, url)
-            segments = caption_data["segments"]
-            entry["caption_provider"] = caption_data.get("provider")
-            entry["caption_file"] = caption_data.get("caption_file")
-            entry["caption_language"] = caption_data.get("language")
-            updated, stats = map_recipe(recipe, url, segments)
+            try:
+                caption_data = captions_for(video_id, url)
+                segments = caption_data["segments"]
+                entry["caption_provider"] = caption_data.get("provider")
+                entry["caption_file"] = caption_data.get("caption_file")
+                entry["caption_language"] = caption_data.get("language")
+                updated, stats = map_recipe(recipe, url, segments)
+                entry["timestamp_method"] = "youtube_caption"
+                if stats["unmatched_ingredients"] or stats["unmatched_steps"]:
+                    print("  -> الترجمة لم تطابق كل العناصر؛ Gemini سيكمل العناصر الناقصة من الفيديو نفسه.")
+                    updated, stats = map_gemini_video(updated, url)
+                    entry["timestamp_method"] = "youtube_caption+gemini_video"
+            except Exception as caption_exc:
+                entry["caption_error"] = str(caption_exc)[:400]
+                print("  -> الترجمة غير متاحة؛ إعادة مراجعة التوقيت مباشرة من فيديو Gemini.")
+                updated, stats = map_gemini_video(recipe, url)
+                entry["timestamp_method"] = "gemini_video"
             entry.update(stats)
-            complete = not stats["unmatched_ingredients"] and not stats["unmatched_steps"]
+            complete = not stats["unmatched_ingredients"] and not stats["unmatched_steps"] and not stats.get("steps_rejected_out_of_order")
             entry["status"] = "synced" if complete else "partial"
             return updated, entry, True
         except Exception as exc:

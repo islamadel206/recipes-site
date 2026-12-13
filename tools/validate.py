@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "recipes.json"
 DRAFT_DIR = ROOT / "drafts"
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+TIMESTAMP_SOURCES = ("youtube_caption", "gemini_video", "manual_verified")
 
 def is_number(value):
     return isinstance(value,(int,float)) and not isinstance(value,bool)
@@ -16,8 +17,8 @@ def timestamp_warning(recipe,label):
     if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
     ing = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
     stp = [x for x in recipe.get("steps",[]) if isinstance(x,dict)]
-    mi = sum(1 for item in ing if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None)
-    ms = sum(1 for item in stp if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None)
+    mi = sum(1 for item in ing if item.get("timestamp_source") not in TIMESTAMP_SOURCES or item.get("start_seconds") is None)
+    ms = sum(1 for item in stp if item.get("timestamp_source") not in TIMESTAMP_SOURCES or item.get("start_seconds") is None)
     if mi or ms: return label + ": توقيتات غير موثقة/ناقصة: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
     return None
 
@@ -58,7 +59,7 @@ def timestamp_order_issues(recipe,label):
     for index,step in enumerate(recipe.get("steps",[]),1):
         if not isinstance(step,dict): continue
         seconds = step.get("start_seconds")
-        if step.get("timestamp_source") not in ("youtube_caption","manual_verified"): continue
+        if step.get("timestamp_source") not in TIMESTAMP_SOURCES: continue
         if not is_number(seconds) or seconds < 0 or not float(seconds).is_integer(): continue
         if previous is not None and seconds < previous:
             issues.append(label + " / الخطوة " + str(index) + ": توقيت الفيديو رجع للخلف؛ راجع start_seconds مقارنة بالخطوة السابقة.")
@@ -70,7 +71,7 @@ def timestamp_evidence_warning(recipe,label):
     if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
     items = [item for key in ("ingredients","steps") for item in recipe.get(key,[]) if isinstance(item,dict)]
     missing = sum(1 for item in items if item.get("start_seconds") is not None and (
-        item.get("timestamp_source") not in ("youtube_caption","manual_verified") or
+        item.get("timestamp_source") not in TIMESTAMP_SOURCES or
         not str(item.get("source_evidence") or "").strip() or
         (item.get("timestamp_source") == "youtube_caption" and not isinstance(item.get("timestamp_segment_id"), int))
     ))
@@ -111,7 +112,7 @@ def validate_recipe(recipe,label,errors):
         if seconds is not None and (not is_number(seconds) or seconds < 0 or not float(seconds).is_integer() or seconds > 36000):
             errors.append(where + ": start_seconds غير صالح")
         source = item.get("timestamp_source")
-        if source is not None and source not in ("youtube_caption","manual_verified"):
+        if source is not None and source not in TIMESTAMP_SOURCES:
             errors.append(where + ": timestamp_source غير معروف")
         if source == "youtube_caption":
             if not isinstance(item.get("timestamp_segment_id"), int) or not str(item.get("source_evidence") or "").strip():
@@ -140,7 +141,7 @@ def validate_recipe(recipe,label,errors):
         if seconds is not None and (not is_number(seconds) or seconds < 0 or not float(seconds).is_integer() or seconds > 36000):
             errors.append(where + ": start_seconds غير صالح")
         source = step.get("timestamp_source")
-        if source is not None and source not in ("youtube_caption","manual_verified"):
+        if source is not None and source not in TIMESTAMP_SOURCES:
             errors.append(where + ": timestamp_source غير معروف")
         if source == "youtube_caption":
             if not isinstance(step.get("timestamp_segment_id"), int) or not str(step.get("source_evidence") or "").strip():
