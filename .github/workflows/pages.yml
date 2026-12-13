@@ -29,6 +29,10 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html recipe.html 404.html assets data _site/
+          BUILD="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          sed -i "s/__BUILD__/$BUILD/g" _site/index.html _site/recipe.html _site/404.html
+          printf '{"build":"%s"}\n' "$BUILD" > _site/version.json
+          if grep -rl "v=__BUILD__" _site; then echo "::error::build stamp was not applied"; exit 1; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -1,5 +1,17 @@
 (async function () {
   "use strict";
+  // لو الصفحة أو الـJS قديمين في كاش المتصفح (GitHub Pages بيخزّن 10 دقايق)، نكتشف ده ونعيد التحميل مرة واحدة.
+  const myBuild = (() => { try { return new URL(document.currentScript.src).searchParams.get("v") || ""; } catch (_) { return ""; } })();
+  if (myBuild && myBuild !== "__BUILD__") {
+    fetch("version.json?_=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((v) => {
+      if (!v || !v.build || v.build === myBuild) return;
+      let tried = null;
+      try { tried = sessionStorage.getItem("reloaded-for"); } catch (_) {}
+      if (tried === v.build) return; // جرّبنا قبل كده ومنعًا للتكرار
+      try { sessionStorage.setItem("reloaded-for", v.build); } catch (_) {}
+      location.reload();
+    }).catch(() => {});
+  }
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
