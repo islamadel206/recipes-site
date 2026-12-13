@@ -18,7 +18,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate recipes.json
+      - name: Check Python syntax
+        run: python3 -m py_compile tools/*.py
+      - name: Check JavaScript syntax
+        run: node --check assets/app.js
+      - name: Validate published recipes
         run: python3 tools/validate.py
       - uses: actions/configure-pages@v5
       - name: Collect site files
