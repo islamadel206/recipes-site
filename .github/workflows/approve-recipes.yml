@@ -33,9 +33,9 @@ jobs:
       - name: Apply review decision
         run: python3 tools/approve_draft.py --video-id "$VIDEO_ID" --decision "$DECISION" --reason "$REASON"
         env:
-          VIDEO_ID: ${"$"}{{ inputs.video_id }}
-          DECISION: ${"$"}{{ inputs.decision }}
-          REASON: ${"$"}{{ inputs.reason }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          DECISION: ${{ inputs.decision }}
+          REASON: ${{ inputs.reason }}
       - name: Validate published recipes
         run: python3 tools/validate.py
       - name: Commit review decision
