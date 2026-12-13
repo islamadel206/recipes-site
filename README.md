@@ -1,16 +1,19 @@
 # موقع الوصفات
 
-موقع ثابت (HTML/CSS/JS) بالعربي. كل الوصفات في ملف واحد: `data/recipes.json`.
+موقع ثابت (HTML/CSS/JS) بالعربي. كل الوصفات في `data/recipes.json`، ومنشور على GitHub Pages.
 
-## الشغل مع الفيديوهات
-1. حط اللينكات في `links.txt` (لينك في كل سطر).
-2. على جهازك: `pip install yt-dlp` ثم `python tools/fetch_videos.py links.txt`
-3. هيطلع مجلد `out/` (العنوان والوصف والترجمة). ارفعه لـ Claude.
-4. Claude يحوّلها لوصفات في `data/recipes.json`، والمقادير غير الواضحة بتتحط في `needs_review`.
-5. `python tools/validate.py` يفحص الملف، وأي push على `main` بينشر الموقع تلقائيًا (GitHub Pages).
+## إضافة وصفات من فيديوهات (كله تلقائي على GitHub، مفيش حاجة على جهازك)
+1. **مرة واحدة:** اعمل مفتاح مجاني من https://aistudio.google.com/apikey، وضيفه في المستودع:
+   Settings ← Secrets and variables ← Actions ← New repository secret، الاسم `GEMINI_API_KEY`.
+2. حط لينكات يوتيوب في `links.txt` (لينك في كل سطر) واعمل Commit من موقع GitHub.
+3. الـ workflow "Extract recipes from videos" بيشتغل لوحده: Gemini يسمع الفيديو ويطلع الوصفة، وتتضاف في `data/recipes.json`، والموقع يتحدّث.
+   (ممكن تشغّله يدويًا من تبويب Actions.)
+4. أي حاجة مش واضحة في الفيديو بتظهر في صندوق "للمراجعة" في صفحة الوصفة. راجعها مع الفيديو وعدّل الملف.
 
-## تشغيل محلي
+الفيديوهات لازم تكون **عامة** (مش خاصة ولا غير مدرجة). لو فيديو فشل، السبب في `drafts/failures.json`.
+
+## تشغيل محلي (اختياري)
 `python -m http.server 8000` ثم افتح http://localhost:8000
 
 ## شكل الوصفة
-`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, ingredients[{name, amount, unit, note}], steps[{text, timer_min}], tips[], needs_review[]`
+`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, video_id, ingredients[{name, amount, unit, note}], steps[{text, timer_min}], tips[], needs_review[]`
