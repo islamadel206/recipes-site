@@ -22,7 +22,7 @@ PROMPT = """مهمتك مطابقة كل مكوّن وكل خطوة مع مقط�
 - الخطوات لازم تكون بترتيب الفيديو. لا تغيّر ترتيبها المكتوب.
 - لا تغيّر نص الوصفة أو المقادير أو أي شيء آخر.
 - أعد JSON فقط:
-{"ingredients":[{"i":0,"segment_id":null}],"steps":[{"i":0,"segment_id":null}]}
+{{"ingredients":[{{"i":0,"segment_id":null}}],"steps":[{{"i":0,"segment_id":null}}]}}
 
 المقادير:
 {ingredients}
