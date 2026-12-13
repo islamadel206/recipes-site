@@ -28,16 +28,28 @@ PROMPT = """أنت بتستخرج وصفات طبخ من فيديو. اسمع ا
  "id":"english-kebab-case-short",
  "title":"اسم الأكلة بالعربي",
  "summary":"جملة أو جملتين تصف الأكلة",
- "category":"تصنيف عربي قصير (مثل: أرز ومعكرونة، لحوم، دجاج، شوربة، حلويات، مخبوزات، سلطات، مشروبات)",
+ "category":"تصنيف عربي قصير (مثل: أرز ومعكرونة، لحوم، دجاج، سمك، شوربة، حلويات، مخبوزات، سلطات، مشروبات)",
+ "tags":["كلمات مفتاحية قصيرة: طريقة الطهي، النكهة، المناسبة... (3 إلى 6)"],
  "prep_min":عدد صحيح,
  "cook_min":عدد صحيح,
  "servings":عدد صحيح,
  "difficulty":"سهل أو متوسط أو صعب",
- "ingredients":[{"name":"...","amount":رقم أو null,"unit":"كوب/ملعقة كبيرة/ملعقة صغيرة/جرام/كيلو/مل/لتر/حبة/فص/حسب الذوق/...","note":"اختياري"}],
- "steps":[{"text":"خطوة واحدة واضحة","timer_min":رقم اختياري}],
+ "equipment":["أدوات مذكورة في الفيديو فقط"],
+ "ingredients":[{"group":"اسم المجموعة","name":"اسم المكوّن بدون ذكر المجموعة","amount":رقم أو null,"unit":"كوب/ملعقة كبيرة/ملعقة صغيرة/جرام/كيلو/مل/لتر/حبة/فص/حسب الذوق/...","note":"اختياري"}],
+ "steps":[{"section":"اسم القسم","text":"خطوة واحدة واضحة","timer_min":رقم اختياري,"timer_max":رقم اختياري}],
  "tips":["نصائح قالها صاحب الفيديو"],
+ "variations":["تنويعات أو بدائل ذكرها صاحب الفيديو للوصفة نفسها"],
+ "storage":"طريقة التخزين لو ذُكرت، وإلا اتركها فارغة",
+ "serving_tip":"طريقة التقديم لو ذُكرت، وإلا اتركها فارغة",
  "needs_review":["أي حاجة مش واضحة أو مش متأكد منها"]
 }]}
+
+التمييز بين الأجزاء (مهم جدًا):
+- المكونات: لازم كل مكوّن يكون في "group" يوضح استخدامه، مثل: "التتبيلة"، "الحشو"، "الصلصة"، "العجينة"، "خليط البيض"، "خليط التغطية"، "التزيين"، "للقلي"، "للتقديم". لو الوصفة بسيطة وبمجموعة واحدة، سيب group فاضي لكل المكونات.
+- اسم المكوّن يكون نظيف: "ملح" مش "ملح للتتبيلة". لو نفس المكوّن (مثل الملح) بيدخل في أكتر من مجموعة، كرره في كل مجموعة بكميته الخاصة.
+- الخطوات: قسّمها بـ "section" بنفس أسماء أجزاء الوصفة (مثل: "التتبيل"، "تجهيز العجينة"، "التغطية"، "التسوية"، "التقديم"). الخطوات المتتالية في نفس القسم تاخد نفس الاسم.
+- لو الفيديو بيقدم طريقتين بديلتين لنفس المرحلة (مثل قلي أو فرن، أو طريقة تقليدية وطريقة سريعة)، اجعل كل خطوة من خطواتها فيها "choice":"اسم المرحلة" (مثل "طريقة التسوية") و"option":"اسم البديل" (مثل "بالقلي")، وتبقى خطواتها متتالية. الخطوات اللي بدون choice بتتنفذ كلها دايمًا.
+- لو الوقت مدى (مثل 4 إلى 7 دقائق): timer_min=4 و timer_max=7.
 
 قواعد صارمة:
 - المقادير لازم تكون بالظبط زي ما قالها أو كتبها صاحب الفيديو، بنفس الوحدات. ممنوع تخمن أو تضيف مكوّن أو كمية ما اتذكرتش.
@@ -115,6 +127,8 @@ def normalize(r: dict, vid: str, url: str, existing_ids: set) -> dict:
         except (TypeError, ValueError):
             amount = None
         item = {"name": str(i.get("name", "")).strip(), "amount": amount, "unit": str(i.get("unit") or "").strip()}
+        if str(i.get("group") or "").strip():
+            item["group"] = str(i["group"]).strip()
         if i.get("note"):
             item["note"] = str(i["note"]).strip()
         if item["name"]:
@@ -124,10 +138,18 @@ def normalize(r: dict, vid: str, url: str, existing_ids: set) -> dict:
         text = (s.get("text") if isinstance(s, dict) else str(s)) or ""
         if text.strip():
             step = {"text": text.strip()}
-            if isinstance(s, dict) and s.get("timer_min"):
-                step["timer_min"] = num(s["timer_min"])
+            if isinstance(s, dict):
+                if str(s.get("section") or "").strip():
+                    step["section"] = str(s["section"]).strip()
+                if str(s.get("choice") or "").strip() and str(s.get("option") or "").strip():
+                    step["choice"] = str(s["choice"]).strip()
+                    step["option"] = str(s["option"]).strip()
+                if s.get("timer_min"):
+                    step["timer_min"] = num(s["timer_min"])
+                if s.get("timer_max") and num(s["timer_max"]) > step.get("timer_min", 0):
+                    step["timer_max"] = num(s["timer_max"])
             steps.append(step)
-    return {
+    rec = {
         "id": rid,
         "title": str(r.get("title", "")).strip(),
         "summary": str(r.get("summary", "")).strip(),
@@ -140,9 +162,16 @@ def normalize(r: dict, vid: str, url: str, existing_ids: set) -> dict:
         "video_id": vid,
         "ingredients": ings,
         "steps": steps,
+        "tags": [str(t).strip() for t in r.get("tags", []) if str(t).strip()],
+        "equipment": [str(t).strip() for t in r.get("equipment", []) if str(t).strip()],
         "tips": [str(t) for t in r.get("tips", []) if str(t).strip()],
+        "variations": [str(t) for t in r.get("variations", []) if str(t).strip()],
         "needs_review": [str(t) for t in r.get("needs_review", []) if str(t).strip()],
     }
+    for k in ("storage", "serving_tip"):
+        if str(r.get(k) or "").strip():
+            rec[k] = str(r[k]).strip()
+    return rec
 
 
 def video_id(url: str):

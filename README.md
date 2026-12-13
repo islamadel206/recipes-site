@@ -16,4 +16,4 @@
 `python -m http.server 8000` ثم افتح http://localhost:8000
 
 ## شكل الوصفة
-`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, video_id, ingredients[{name, amount, unit, note}], steps[{text, timer_min}], tips[], needs_review[]`
+`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, video_id, ingredients[{group, name, amount, unit, note}], steps[{section, choice, option, text, timer_min, timer_max}], tags[], equipment[], tips[], variations[], storage, serving_tip, needs_review[]`

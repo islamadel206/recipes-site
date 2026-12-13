@@ -17,8 +17,15 @@
 1. `python3 tools/validate.py` لازم يطلع OK.
 2. أي push على `main` بينشر الموقع تلقائيًا على GitHub Pages.
 
+## التمييز بين الأجزاء
+- كل مكوّن له `group` يوضح استخدامه (التتبيلة، خليط البيض، خليط التغطية، الحشو، الصلصة، للتقديم...). اسم المكوّن نظيف من اسم المجموعة. المكوّن المتكرر في أكتر من مجموعة يتكرر بكمية كل مجموعة.
+- كل خطوة ممكن يكون لها `section` (التتبيل، التغطية، التسوية...).
+- الطرق البديلة لنفس المرحلة (قلي/فرن مثلًا) تتحط في خطوات ليها `choice` (اسم المرحلة) و`option` (اسم البديل)، والموقع يعرضها كتبويبات.
+- المدى الزمني: `timer_min` و`timer_max`.
+- حقول إضافية اختيارية: `tags, equipment, variations, storage, serving_tip`.
+
 ## شكل الوصفة
-`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, ingredients[{name, amount, unit, note?}], steps[{text, timer_min?}], tips[], needs_review[]`
+`id, title, summary, category, prep_min, cook_min, servings, difficulty, source_url, ingredients[{group?, name, amount, unit, note?}], steps[{section?, choice?, option?, text, timer_min?, timer_max?}], tags[], equipment[], tips[], variations[], storage?, serving_tip?, needs_review[]`
 
 ## اللغة
 واجهة الموقع والنصوص بالعربي (RTL).

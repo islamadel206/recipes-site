@@ -22,6 +22,14 @@ for r in data["recipes"]:
     for i in r.get("ingredients", []):
         if "name" not in i or "unit" not in i:
             errors.append(f"{rid}: مكوّن ناقص name/unit: {i}")
+    for n, st in enumerate(r.get("steps", []), 1):
+        if bool(st.get("choice")) != bool(st.get("option")):
+            errors.append(f"{rid}: الخطوة {n} لازم يكون فيها choice و option مع بعض")
+        if st.get("timer_max") and st.get("timer_max") < st.get("timer_min", 0):
+            errors.append(f"{rid}: الخطوة {n} timer_max أصغر من timer_min")
+    for k in ("tags", "equipment", "variations", "tips", "needs_review"):
+        if k in r and not isinstance(r[k], list):
+            errors.append(f"{rid}: الحقل {k} لازم يكون قائمة")
 if errors:
     print("\n".join(errors))
     sys.exit(1)
