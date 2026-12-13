@@ -6,6 +6,7 @@ on:
       - tools/timestamp_alignment.py
       - tools/backfill_timestamps.py
       - tools/test_timestamp_alignment.py
+      - assets/app.js
       - tools/test_gemini_timestamp_preservation.py
       - data/recipes.json
       - .github/workflows/backfill-timestamps.yml

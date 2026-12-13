@@ -116,5 +116,13 @@ class TimestampCaptionTests(unittest.TestCase):
             times = [step["start_seconds"] for step in recipe["steps"]]
             self.assertEqual(times, sorted(times))
 
+    def test_all_ingredient_and_step_seek_buttons_start_four_seconds_early(self):
+        root = Path(__file__).resolve().parent.parent
+        source = (root / "assets" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("const SEEK_LEAD_SECONDS = 4;", source)
+        self.assertIn("Math.max(0, sourceAt - SEEK_LEAD_SECONDS)", source)
+        self.assertIn('const detail = seekButton(recipe,item,"شوف الكمية")', source)
+        self.assertIn('const link = seekButton(recipe,step,"شوف الخطوة")', source)
+
 if __name__ == "__main__":
     unittest.main()

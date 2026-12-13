@@ -63,11 +63,15 @@
     const rest = seconds % 60;
     return hours ? pad(hours) + ":" + pad(minutes) + ":" + pad(rest) : pad(minutes) + ":" + pad(rest);
   };
+  // نبدأ الفيديو قبل لحظة ذكر المكوّن/الخطوة حتى تظهر مقدمة الكلام كاملة.
+  // نفس الزرار مستخدم في كل المقادير والخطوات، فالتقديم ده بيتطبق على كل الوصفات الحالية والجديدة.
+  const SEEK_LEAD_SECONDS = 4;
   const seekButton = (r, item, label) => {
     const verified = item && ["youtube_caption","vidiq_transcript","gemini_video","manual_verified"].includes(item.timestamp_source);
-    const at = verified ? videoSeconds(item.start_seconds) : null;
+    const sourceAt = verified ? videoSeconds(item.start_seconds) : null;
+    const at = sourceAt == null ? null : Math.max(0, sourceAt - SEEK_LEAD_SECONDS);
     return r.video_id && at != null
-      ? '<button type="button" class="source-time" data-seek="' + at + '" aria-label="' + esc(label + " عند " + clock(at)) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(at) + "</bdi></button>"
+      ? '<button type="button" class="source-time" data-seek="' + at + '" aria-label="' + esc(label + " عند " + clock(at)) + '" title="شغّل الفيديو من بداية الكلام">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(at) + "</bdi></button>"
       : "";
   };
   const timeLink = (r, seconds) => {
