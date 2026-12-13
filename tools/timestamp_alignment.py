@@ -43,8 +43,8 @@ def parse_vtt(content):
                          "start_exact": round(start, 3), "text": text[:500]})
     return cues
 
-def _jsonrpc_result(response):
-    """Decode JSON or the final JSON-RPC event from a Streamable HTTP response."""
+def _jsonrpc_payload(response):
+    """Decode JSON or the final JSON-RPC event and return its result object."""
     response.raise_for_status()
     content_type = response.headers.get("content-type", "").lower()
     if "text/event-stream" in content_type:
@@ -58,7 +58,7 @@ def _jsonrpc_result(response):
                     except ValueError:
                         continue
         if not payloads:
-            raise RuntimeError("CleanTranscript رجّع بثًا فارغًا")
+            raise RuntimeError("مصدر الترجمة رجّع بثًا فارغًا")
         data = payloads[-1]
     else:
         data = response.json()
@@ -67,12 +67,124 @@ def _jsonrpc_result(response):
     result = data.get("result") or {}
     if result.get("isError"):
         messages = [str(item.get("text") or "") for item in result.get("content", []) if isinstance(item, dict)]
-        raise RuntimeError("CleanTranscript: " + " ".join(messages)[:400])
+        raise RuntimeError("مصدر الترجمة: " + " ".join(messages)[:400])
+    return result
+
+def _jsonrpc_result(response):
+    """Decode JSON or the final JSON-RPC event from a Streamable HTTP response."""
+    result = _jsonrpc_payload(response)
     chunks = [str(item.get("text") or "") for item in result.get("content", []) if isinstance(item, dict)]
     text = "\\n".join(chunk for chunk in chunks if chunk.strip())
     if not text:
         raise RuntimeError("CleanTranscript لم يرجّع نص ترجمة")
     return text
+
+def _find_segment_payload(value):
+    """Find the structured DataToll result without trusting transcript text as code."""
+    if isinstance(value, dict):
+        if isinstance(value.get("segments"), list):
+            return value
+        for key in ("structuredContent", "structured_content", "data", "result", "output"):
+            found = _find_segment_payload(value.get(key))
+            if found:
+                return found
+    elif isinstance(value, list):
+        for item in value:
+            found = _find_segment_payload(item)
+            if found:
+                return found
+    elif isinstance(value, str):
+        first, last = value.find("{"), value.rfind("}")
+        if first >= 0 and last > first:
+            try:
+                return _find_segment_payload(json.loads(value[first:last+1]))
+            except ValueError:
+                return None
+    return None
+
+def _normalize_structured_segments(payload):
+    raw_segments = payload.get("segments") or payload.get("transcript_segments") or []
+    if not isinstance(raw_segments, list):
+        return []
+    cues = []
+    for raw in raw_segments:
+        if not isinstance(raw, dict):
+            continue
+        text = str(raw.get("text") or raw.get("transcript") or "").strip()
+        start = None
+        for key in ("start_seconds", "start", "start_time", "offset_seconds", "start_ms", "startMs"):
+            if raw.get(key) is None:
+                continue
+            value = raw[key]
+            if key in ("start_ms", "startMs"):
+                try:
+                    start = float(value) / 1000
+                except (TypeError, ValueError):
+                    start = None
+            elif isinstance(value, str) and ":" in value:
+                start = parse_time(value)
+            else:
+                try:
+                    start = float(value)
+                except (TypeError, ValueError):
+                    start = None
+            break
+        if not text or start is None or start < 0:
+            continue
+        cues.append({
+            "id": len(cues),
+            "start_seconds": int(start),
+            "start_exact": round(start, 3),
+            "text": text[:500]
+        })
+    return cues
+
+def fetch_from_datatoll(url):
+    """Use DataToll's public MCP that returns source caption segments with their own starts."""
+    import requests
+    body = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "extract_youtube_transcript_intel",
+            "arguments": {
+                "video": url,
+                "language": "ar",
+                "max_videos": 1
+            }
+        }
+    }
+    response = requests.post(
+        "https://datatoll.app/mcp",
+        json=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "MotbakhnaRecipeTiming/1.0"
+        },
+        timeout=90
+    )
+    result = _jsonrpc_payload(response)
+    payload = _find_segment_payload(result.get("structuredContent") or result)
+    if not payload:
+        for item in result.get("content", []):
+            if isinstance(item, dict):
+                payload = _find_segment_payload(item.get("text"))
+                if payload:
+                    break
+    if not payload:
+        raise RuntimeError("DataToll لم يرجّع بيانات المقاطع المؤقتة")
+    segments = _normalize_structured_segments(payload)
+    if not segments:
+        raise RuntimeError("DataToll رجّع مقاطع من غير زمن بداية صالح")
+    return {
+        "provider": "datatoll_mcp",
+        "language": payload.get("language_code") or payload.get("language") or "unknown",
+        "automatic": payload.get("is_auto_generated"),
+        "segments": segments,
+        "caption_file": "datatoll_segments"
+    }
 
 def fetch_from_cleantranscript(url):
     """Use the official hosted MCP caption endpoint, designed for cloud/AI clients."""
@@ -123,11 +235,15 @@ def _language_rank(language, automatic):
     return (4 + source_rank, language)
 
 def fetch_caption_segments(url):
-    """Fetch timestamped captions through CleanTranscript, then try yt-dlp."""
+    """Try two hosted timed-caption MCPs, then use yt-dlp only as a last resort."""
+    try:
+        return fetch_from_datatoll(url)
+    except Exception as primary_error:
+        print("DataToll لم ينجح؛ تجربة CleanTranscript: " + str(primary_error)[:220])
     try:
         return fetch_from_cleantranscript(url)
-    except Exception as primary_error:
-        print("CleanTranscript لم ينجح؛ تجربة مصدر YouTube الاحتياطي: " + str(primary_error)[:220])
+    except Exception as secondary_error:
+        print("CleanTranscript لم ينجح؛ تجربة YouTube الاحتياطية: " + str(secondary_error)[:220])
     try:
         import yt_dlp
     except ImportError as exc:

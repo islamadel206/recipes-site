@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from timestamp_alignment import parse_vtt, _jsonrpc_result
+from timestamp_alignment import parse_vtt, _jsonrpc_result, _normalize_structured_segments, _find_segment_payload
 
 class TimestampCaptionTests(unittest.TestCase):
     def test_caption_start_is_converted_to_seek_second(self):
@@ -36,6 +36,21 @@ class TimestampCaptionTests(unittest.TestCase):
 """
         segments = parse_vtt(vtt)
         self.assertEqual(segments[0]["text"], "نضيف الملح")
+
+
+    def test_structured_segment_seconds_are_preserved(self):
+        payload = {
+            "language_code":"ar",
+            "segments":[
+                {"text":"نضيف البقسماط","start":80.7,"duration":1.2},
+                {"text":"نضيف الدقيق","start_ms":122400,"duration":900}
+            ]
+        }
+        segments = _normalize_structured_segments(payload)
+        self.assertEqual(segments[0]["start_seconds"], 80)
+        self.assertEqual(segments[0]["start_exact"], 80.7)
+        self.assertEqual(segments[1]["start_seconds"], 122)
+        self.assertEqual(_find_segment_payload({"structuredContent":payload}), payload)
 
     def test_jsonrpc_response_text_is_extracted(self):
         response = SimpleNamespace(
