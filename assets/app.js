@@ -46,15 +46,35 @@
     return counted(hours, F_HOUR) + (rest ? " و" + counted(rest, F_MIN) : "");
   }
   function durationRange(lo, hi) {
-    if (Number.isInteger(lo) && Number.isInteger(hi) && hi < 60) return ar(lo,0) + "–" + ar(hi,0) + " " + (hi <= 10 ? "دقائق" : "دقيقة");
-    return duration(lo) + " إلى " + duration(hi);
+    return "من " + duration(lo) + " إلى " + duration(hi);
   }
   const thumbnail = (r) => r.video_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(r.video_id) + "/hqdefault.jpg" : "";
-  const clock = (sec) => { const t = Math.max(0, Math.floor(sec)); const m = Math.floor(t / 60), x = t % 60; return ar(m,0) + ":" + (x < 10 ? "٠" : "") + ar(x,0); };
-  const seekButton = (r, seconds, label) => r.video_id && num(seconds) != null
-    ? '<button type="button" class="source-time" data-seek="' + Math.floor(seconds) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(seconds) + "</bdi></button>" : "";
-  const timeLink = (r, seconds) => r.video_id && num(seconds) != null
-    ? "https://www.youtube.com/watch?v=" + encodeURIComponent(r.video_id) + "&t=" + Math.floor(seconds) + "s" : "";
+  const videoSeconds = (value) => {
+    const seconds = num(value);
+    return seconds != null && seconds >= 0 && seconds <= 36000 ? Math.floor(seconds) : null;
+  };
+  const clock = (value) => {
+    const seconds = videoSeconds(value);
+    if (seconds == null) return "";
+    const digits = "٠١٢٣٤٥٦٧٨٩";
+    const pad = (number) => String(number).padStart(2,"0").replace(/[0-9]/g,(digit) => digits[Number(digit)]);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = seconds % 60;
+    return hours ? pad(hours) + ":" + pad(minutes) + ":" + pad(rest) : pad(minutes) + ":" + pad(rest);
+  };
+  const seekButton = (r, seconds, label) => {
+    const at = videoSeconds(seconds);
+    return r.video_id && at != null
+      ? '<button type="button" class="source-time" data-seek="' + at + '" aria-label="' + esc(label + " عند " + clock(at)) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(at) + "</bdi></button>"
+      : "";
+  };
+  const timeLink = (r, seconds) => {
+    const at = videoSeconds(seconds);
+    return r.video_id && at != null
+      ? "https://www.youtube.com/watch?v=" + encodeURIComponent(r.video_id) + "&t=" + at + "s"
+      : "";
+  };
 
   // لو صورة فشلت: نمسحها ونحط البديل (الأب بيتحفظ قبل المسح)
   document.addEventListener("error", (event) => {
@@ -132,9 +152,10 @@
       if (count) count.textContent = recipesCount(rows.length);
       list.innerHTML = rows.length ? rows.map((r) => {
         const image = thumbnail(r);
-        const time = num(r.prep_min) != null && num(r.cook_min) != null ? ar(r.prep_min + r.cook_min,0) + " دقيقة" : "";
+        const time = num(r.prep_min) != null && num(r.cook_min) != null ? duration(r.prep_min + r.cook_min) : "";
         const servings = num(r.servings) != null ? counted(r.servings, F_SERV) : "";
-        const meta = [time ? "⏱ " + time : "", servings ? "🍽 " + servings : "", r.difficulty ? "✦ " + r.difficulty : ""].filter(Boolean);
+        const yieldLabel = typeof r.yield_label === "string" ? r.yield_label.trim() : "";
+        const meta = [time ? "⏱ " + time : "", yieldLabel ? "🍕 " + yieldLabel : "", servings ? "🍽 " + servings : "", r.difficulty ? "✦ " + r.difficulty : ""].filter(Boolean);
         return '<a class="recipe-card" href="recipe.html?id=' + encodeURIComponent(r.id) + '">' +
           '<div class="recipe-card-image' + (image ? "" : " no-image") + '">' +
           (image ? '<img loading="lazy" src="' + esc(image) + '" alt="' + esc(r.title) + '" data-fallback="no-image">' : '<span>🍽</span>') +
@@ -175,80 +196,119 @@
   if (recipe.summary) { setMeta("name", "description", recipe.summary); setMeta("property", "og:description", recipe.summary); }
   setMeta("property", "og:title", recipe.title);
   if (thumbnail(recipe)) setMeta("property", "og:image", thumbnail(recipe));
-  // مشغّل فيديو عايم في نفس الصفحة: الضغط على أي توقيت بينقل الفيديو لنفس اللحظة ويشغّله
-  let player = null, apiPromise = null, pendingSeek = null, dock = null;
+  // مشغّل فيديو عايم: كل أزرار التوقيت تستخدم نفس المشغّل داخل الصفحة.
+  let player = null, playerReady = false, apiPromise = null, pendingSeek = null, dock = null;
   function loadYouTubeApi() {
     if (window.YT && window.YT.Player) return Promise.resolve();
     if (apiPromise) return apiPromise;
-    apiPromise = new Promise((resolve, reject) => {
+    apiPromise = new Promise((resolve,reject) => {
+      let timeoutId = null, settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        if (timeoutId) clearTimeout(timeoutId);
+        if (error) reject(error); else resolve();
+      };
       const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (typeof previous === "function") previous(); resolve(); };
+      window.onYouTubeIframeAPIReady = () => {
+        try { if (typeof previous === "function") previous(); } catch (_) {}
+        if (window.YT && window.YT.Player) finish();
+        else finish(new Error("YouTube API did not initialize"));
+      };
       const script = document.createElement("script");
       script.src = "https://www.youtube.com/iframe_api";
-      const fail = () => { apiPromise = null; reject(new Error("youtube api blocked")); };
-      script.onerror = fail;
-      setTimeout(() => { if (!(window.YT && window.YT.Player)) fail(); }, 8000); // لو اتحجب بصمت
+      script.async = true;
+      script.onerror = () => finish(new Error("YouTube API is blocked"));
+      timeoutId = setTimeout(() => {
+        if (window.YT && window.YT.Player) finish();
+        else finish(new Error("YouTube API timed out"));
+      },12000);
       document.head.appendChild(script);
+    }).catch((error) => {
+      apiPromise = null;
+      throw error;
     });
     return apiPromise;
+  }
+  function showDockFallback(box,message) {
+    if (!box || box.hidden) return;
+    const body = box.querySelector(".dock-body");
+    if (!body) return;
+    const fallbackSeconds = pendingSeek == null ? 0 : pendingSeek;
+    const url = timeLink(recipe,fallbackSeconds) || recipe.source_url ||
+      ("https://www.youtube.com/watch?v=" + encodeURIComponent(recipe.video_id));
+    body.innerHTML = '<div class="dock-fallback" role="status"><p>' + esc(message || "مش قادرين نشغّل الفيديو داخل الصفحة.") +
+      '</p><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">افتح الفيديو على يوتيوب ↗</a></div>';
   }
   function buildDock() {
     if (dock) return dock;
     dock = document.createElement("aside");
     dock.id = "video-dock";
-    dock.setAttribute("aria-label", "فيديو الوصفة");
+    dock.setAttribute("aria-label","فيديو الوصفة");
     dock.innerHTML = '<div class="dock-head"><strong>' + esc(recipe.title) + '</strong><span class="dock-actions">' +
-      '<a class="dock-link" href="' + esc("https://www.youtube.com/watch?v=" + encodeURIComponent(recipe.video_id)) + '" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>' +
+      '<a class="dock-link" href="' + esc(recipe.source_url || ("https://www.youtube.com/watch?v=" + encodeURIComponent(recipe.video_id))) + '" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>' +
       '<button type="button" id="dock-min" aria-label="تصغير الفيديو" title="تصغير">–</button>' +
       '<button type="button" id="dock-close" aria-label="إغلاق الفيديو" title="إغلاق">×</button></span></div>' +
       '<div class="dock-body"><div id="yt-player"></div></div>';
     document.body.appendChild(dock);
-    dock.querySelector("#dock-min").addEventListener("click", () => {
+    dock.querySelector("#dock-min").addEventListener("click",() => {
       const minimized = dock.classList.toggle("min");
-      document.body.classList.toggle("dock-min", minimized);
+      document.body.classList.toggle("dock-min",minimized);
     });
-    dock.querySelector("#dock-close").addEventListener("click", () => {
+    dock.querySelector("#dock-close").addEventListener("click",() => {
+      pendingSeek = null;
       try { if (player && player.pauseVideo) player.pauseVideo(); } catch (_) {}
       dock.hidden = true;
-      document.body.classList.remove("has-dock", "dock-min");
+      dock.classList.remove("min");
+      document.body.classList.remove("has-dock","dock-min");
     });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && dock && !dock.hidden) dock.querySelector("#dock-close").click(); });
+    document.addEventListener("keydown",(event) => {
+      if (event.key === "Escape" && dock && !dock.hidden) dock.querySelector("#dock-close").click();
+    });
     return dock;
   }
-  function openVideo(seconds, side) {
+  function openVideo(seconds,side) {
     if (!recipe.video_id) return;
     const box = buildDock();
+    const at = seconds == null ? null : videoSeconds(seconds);
+    if (at != null) pendingSeek = at;
     if (side) box.dataset.side = side;
     box.hidden = false;
     box.classList.remove("min");
     document.body.classList.remove("dock-min");
     document.body.classList.add("has-dock");
-    if (seconds != null) pendingSeek = seconds;
-    if (player && player.seekTo) {
-      if (pendingSeek != null) player.seekTo(pendingSeek, true);
-      player.playVideo();
+    if (player && playerReady) {
+      if (pendingSeek != null) player.seekTo(pendingSeek,true);
       pendingSeek = null;
+      player.playVideo();
       return;
     }
     loadYouTubeApi().then(() => {
-      if (player) return; // اتنشأ قبل كده وبيجهز، وpendingSeek هيتنفذ في onReady
-      player = new window.YT.Player("yt-player", {
-        videoId: recipe.video_id,
-        host: "https://www.youtube-nocookie.com",
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, start: Math.floor(pendingSeek || 0) },
-        events: {
-          onReady: (event) => {
-            if (pendingSeek != null) event.target.seekTo(pendingSeek, true);
-            event.target.playVideo();
+      if (player || box.hidden) return;
+      const body = box.querySelector(".dock-body");
+      body.innerHTML = '<div id="yt-player"></div>';
+      playerReady = false;
+      player = new window.YT.Player("yt-player",{
+        videoId:recipe.video_id,
+        host:"https://www.youtube-nocookie.com",
+        playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,start:Math.floor(pendingSeek || 0)},
+        events:{
+          onReady:(event) => {
+            playerReady = true;
+            if (box.hidden) { event.target.pauseVideo(); return; }
+            if (pendingSeek != null) event.target.seekTo(pendingSeek,true);
             pendingSeek = null;
+            event.target.playVideo();
+          },
+          onError:() => {
+            player = null;
+            playerReady = false;
+            showDockFallback(box,"YouTube مش قادر يشغّل الفيديو هنا. افتحه مباشرة من الرابط.");
           }
         }
       });
     }).catch(() => {
-      // مشغّل يوتيوب مش متاح (حاجب إعلانات مثلًا): نفتح الفيديو في تبويب كحل أخير
-      box.hidden = true;
-      document.body.classList.remove("has-dock");
-      window.open(timeLink(recipe, pendingSeek || 0) || recipe.source_url, "_blank", "noopener");
+      showDockFallback(box,"مشغّل YouTube مش متاح دلوقتي. تقدر تفتح الفيديو مباشرة.");
     });
   }
 
@@ -266,7 +326,8 @@
   };
   if (thumbnail(recipe)) jsonLd.image = [thumbnail(recipe)];
   if (recipe.approved_at) jsonLd.datePublished = String(recipe.approved_at).slice(0, 10);
-  if (baseServings != null) jsonLd.recipeYield = String(baseServings);
+  if (recipe.yield_label) jsonLd.recipeYield = String(recipe.yield_label);
+  else if (baseServings != null) jsonLd.recipeYield = counted(baseServings,F_SERV);
   if (num(recipe.prep_min) != null) jsonLd.prepTime = "PT" + recipe.prep_min + "M";
   if (num(recipe.cook_min) != null) jsonLd.cookTime = "PT" + recipe.cook_min + "M";
   if (num(recipe.prep_min) != null && num(recipe.cook_min) != null) jsonLd.totalTime = "PT" + (recipe.prep_min + recipe.cook_min) + "M";
@@ -277,7 +338,8 @@
     const facts = [];
     if (num(recipe.prep_min) != null) facts.push(["التحضير",duration(recipe.prep_min),"◷"]);
     if (num(recipe.cook_min) != null) facts.push(["الطبخ",duration(recipe.cook_min),"♨"]);
-    if (baseServings != null) facts.push(["الكمية",counted(baseServings, F_SERV),"🍽"]);
+    if (recipe.yield_label) facts.push(["الناتج",String(recipe.yield_label),"🍕"]);
+    if (baseServings != null) facts.push(["عدد الأفراد",counted(baseServings, F_SERV),"🍽"]);
     return facts.length
       ? '<div class="facts">' + facts.map((f) => '<div class="fact"><span>' + f[2] + '</span><div><small>' + esc(f[0]) + '</small><b>' + esc(f[1]) + "</b></div></div>").join("") + "</div>"
       : "";
@@ -379,7 +441,6 @@
   function draw() {
     const factor = canScale ? servings / baseServings : 1;
     const image = thumbnail(recipe);
-    const review = Array.isArray(recipe.needs_review) ? recipe.needs_review : [];
     const steps = stepCards();
     const progress = activeStepCount ? completedStepCount / activeStepCount * 100 : 0;
 
@@ -411,8 +472,6 @@
       "</div>" +
       (extrasHTML() ? '<section class="extras-section"><div class="panel-heading"><div><span class="section-kicker">على السريع</span><h2>حاجات تفيدك</h2></div></div>' +
         '<div class="extras-grid">' + extrasHTML() + "</div></section>" : "") +
-      (review.length ? '<details class="review-notes"><summary>ملاحظات صغيرة على الوصفة</summary><ul>' +
-        review.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></details>" : "") +
       "";
 
     root.querySelectorAll(".recipe-step").forEach((li) => {

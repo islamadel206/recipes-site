@@ -106,8 +106,13 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{tou
 .ingredient-group li:last-child{border-bottom:0}.ingredient-label{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ingredient-note{color:var(--muted);font-size:.73rem;line-height:1.45}
 .ingredient-amount{white-space:nowrap;color:var(--accent);font-size:.83rem;font-weight:800}
-.source-time{width:max-content;max-width:100%;display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 .72rem "Tajawal",sans-serif;cursor:pointer;line-height:1.5;transition:background .15s,border-color .15s}
-.source-time:hover{border-color:var(--accent)}.source-time:focus-visible{outline:3px solid color-mix(in srgb,var(--warm) 55%,transparent);outline-offset:2px}
+.source-time{width:max-content;max-width:100%;display:inline-flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:4px;padding:4px 10px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 .75rem "Tajawal",sans-serif;cursor:pointer;line-height:1.45;white-space:nowrap;transition:background .15s,border-color .15s}
+.source-time:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 75%,var(--surface))}
+.source-time:focus-visible{outline:3px solid color-mix(in srgb,var(--warm) 55%,transparent);outline-offset:2px}
+.source-time .clock{direction:ltr;unicode-bidi:isolate;display:inline-flex;justify-content:center;min-width:58px;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--surface) 78%,transparent);font:800 .78rem/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.35px}
+.dock-fallback{height:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;background:var(--surface-2);color:var(--ink)}
+.dock-fallback p{margin:0;color:var(--muted);font-size:.88rem}
+.dock-fallback a{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:.85rem}
 .step-group{border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:12px 15px 5px;margin-bottom:10px}
 .step-group.choice-group{border-color:color-mix(in srgb,var(--warm) 52%,var(--line))}
 .step-group-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}

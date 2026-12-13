@@ -21,14 +21,56 @@ def timestamp_warning(recipe,label):
     if mi or ms: return label + ": من غير توقيت: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
     return None
 
-COATING_WORDS = ("بقسماط","كرسبي","بانيه","بانية","كورن فليكس","كورن فليكس")
-def coating_warning(recipe,label):
-    """تنبيه: فيه مكونات تغليف (بقسماط/كرسبي...) من غير مجموعة اسمها «التغليف»."""
-    if not isinstance(recipe,dict): return None
-    ing = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
-    has_coating = any(any(w in str(i.get("name","")) for w in COATING_WORDS) for i in ing)
-    has_group = any("التغليف" in str(i.get("group","")) for i in ing)
-    if has_coating and not has_group: return label + ": فيه مكونات تغليف (بقسماط/كرسبي) من غير مجموعة اسمها «التغليف»"
+COATING_WORDS = ("بقسماط","كرسبي","كورن فليكس","بانكو","فتات خبز","خلطة تغليف","دقيق للتغليف","نشا للتغليف")
+def coating_issues(recipe,label):
+    """يتأكد من وجود مجموعة تغليف ومرحلة تغليف فعلية، مش مجرد تجهيز الخلطة."""
+    if not isinstance(recipe,dict): return []
+    ingredients = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
+    steps = [s for s in recipe.get("steps",[]) if isinstance(s,dict)]
+    has_group = any("التغليف" in str(i.get("group","")) for i in ingredients)
+    has_explicit_coating = any(any(word in str(i.get("name","")) for word in COATING_WORDS) for i in ingredients)
+    has_coating_action = any(
+        any(word in str(s.get("text","")) for word in ("غلف","تغليف","غطي الفراخ","غطي الدجاج"))
+        for s in steps
+    )
+    has_generic_coating = any(
+        str(i.get("name","")).strip() in ("دقيق","نشا") and
+        ("تغليف" in str(i.get("group","")) or "تغليف" in str(i.get("note","")) or has_coating_action)
+        for i in ingredients
+    )
+    has_coating = has_group or has_explicit_coating or has_generic_coating
+    if not has_coating: return []
+    issues = []
+    if not has_group:
+        issues.append(label + ": فيه مكونات تغليف لكن مفيش مجموعة مقادير باسم «التغليف».")
+    has_dedicated_stage = any(
+        "تغليف" in str(step.get("section","")) and "تجهيز" not in str(step.get("section",""))
+        for step in steps
+    )
+    if not has_dedicated_stage:
+        issues.append(label + ": لازم يكون فيه مرحلة مستقلة لتغليف الأكل في الخطوات (مش مرحلة تجهيز خلطة التغليف بس).")
+    return issues
+
+def timestamp_order_issues(recipe,label):
+    """توقيتات الخطوات لازم تمشي مع ترتيبها في الفيديو، مع السماح بتوقيتات متساوية."""
+    if not isinstance(recipe,dict): return []
+    issues,previous = [],None
+    for index,step in enumerate(recipe.get("steps",[]),1):
+        if not isinstance(step,dict): continue
+        seconds = step.get("start_seconds")
+        if not is_number(seconds) or seconds < 0 or not float(seconds).is_integer(): continue
+        if previous is not None and seconds < previous:
+            issues.append(label + " / الخطوة " + str(index) + ": توقيت الفيديو رجع للخلف؛ راجع start_seconds مقارنة بالخطوة السابقة.")
+        previous = seconds
+    return issues
+
+def timestamp_evidence_warning(recipe,label):
+    """تنبيه لو فيه توقيت محفوظ من غير دليل نصي يساعد على مراجعته."""
+    if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
+    items = [item for key in ("ingredients","steps") for item in recipe.get(key,[]) if isinstance(item,dict)]
+    missing = sum(1 for item in items if item.get("start_seconds") is not None and not str(item.get("source_evidence") or "").strip())
+    if missing:
+        return label + ": فيه " + str(missing) + " توقيت من غير source_evidence."
     return None
 
 def validate_recipe(recipe,label,errors):
@@ -47,6 +89,8 @@ def validate_recipe(recipe,label,errors):
             errors.append(label + ": " + key + " يجب أن يكون عددًا صحيحًا أو null")
     if recipe.get("servings") is not None and recipe["servings"] < 1:
         errors.append(label + ": servings يجب أن يكون 1 أو أكثر أو null")
+    if "yield_label" in recipe and (not isinstance(recipe["yield_label"],str) or not recipe["yield_label"].strip()):
+        errors.append(label + ": yield_label لازم يكون نصًا واضحًا أو يتشال من الوصفة.")
 
     ingredients = recipe.get("ingredients")
     if not isinstance(ingredients,list) or not ingredients:
@@ -82,6 +126,8 @@ def validate_recipe(recipe,label,errors):
         if step.get("source_evidence") is not None and not isinstance(step.get("source_evidence"),str):
             errors.append(where + ": source_evidence يجب أن يكون نصًا")
 
+    errors.extend(timestamp_order_issues(recipe,label))
+    errors.extend(coating_issues(recipe,label))
     for key in ("tags","equipment","variations","tips","needs_review"):
         if key in recipe and not isinstance(recipe[key],list): errors.append(label + ": " + key + " يجب أن يكون قائمة")
     ingredient_groups = {item.get("group") for item in ingredients if isinstance(item,dict) and item.get("group")}
@@ -93,6 +139,10 @@ def validate_recipe(recipe,label,errors):
         errors.append(label + ": source_url ليس رابط YouTube صالحًا")
     if recipe.get("video_id") and not re.fullmatch(r"[A-Za-z0-9_-]{11}",str(recipe["video_id"])):
         errors.append(label + ": video_id غير صالح")
+    if recipe.get("video_id") and recipe.get("source_url"):
+        match = re.search(r"(?:v=|youtu\\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})",str(recipe["source_url"]))
+        if match and match.group(1) != recipe["video_id"]:
+            errors.append(label + ": video_id لا يطابق الفيديو الموجود في source_url.")
 
 def main():
     parser = argparse.ArgumentParser()
@@ -107,7 +157,7 @@ def main():
     for n,recipe in enumerate(data["recipes"],1):
         rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
         validate_recipe(recipe,"منشور #" + str(n) + " (" + rid + ")",errors)
-        for w in (timestamp_warning(recipe,"منشور (" + rid + ")"), coating_warning(recipe,"منشور (" + rid + ")")):
+        for w in (timestamp_warning(recipe,"منشور (" + rid + ")"), timestamp_evidence_warning(recipe,"منشور (" + rid + ")")):
             if w: warnings.append(w)
         if rid in seen: errors.append(rid + ": id مكرر في المكتبة المنشورة")
         seen.add(rid)
@@ -129,7 +179,7 @@ def main():
             for n,recipe in enumerate(recipes,1):
                 rid = str(recipe.get("id") or "?") if isinstance(recipe,dict) else "?"
                 validate_recipe(recipe,"مسودة " + path.name + " #" + str(n),errors)
-                for w in (timestamp_warning(recipe,"مسودة " + path.name + " (" + rid + ")"), coating_warning(recipe,"مسودة " + path.name + " (" + rid + ")")):
+                for w in (timestamp_warning(recipe,"مسودة " + path.name + " (" + rid + ")"), timestamp_evidence_warning(recipe,"مسودة " + path.name + " (" + rid + ")")):
                     if w: warnings.append(w)
                 if rid in local: errors.append(path.name + ": id مكرر داخل المسودة " + rid)
                 local.add(rid)

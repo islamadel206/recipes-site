@@ -629,11 +629,11 @@
     {
       "id": "easy-homemade-pizza",
       "title": "أسهل بيتزا في البيت",
-      "summary": "طريقة سريعة وسهلة لعمل بيتزايتين في الكبة مع صوصين سريعين، صوص أبيض مع استربس وهالابينو، وصوص أحمر مع هوت دوج وخضار.",
+      "summary": "طريقة سريعة وسهلة لعمل بيتزتين في الكبة مع صوصين سريعين، صوص أبيض مع استربس وهالابينو، وصوص أحمر مع هوت دوج وخضار.",
       "category": "مخبوزات ومعجنات",
       "prep_min": null,
       "cook_min": null,
-      "servings": 2,
+      "servings": null,
       "difficulty": "سهل",
       "source_url": "https://www.youtube.com/watch?v=H7IhKP6vmuk",
       "video_id": "H7IhKP6vmuk",
@@ -1025,7 +1025,8 @@
       "needs_review": [],
       "serving_tip": "تتقطع وهي سخنة وتتقدم مع صوص الرانش لبيتزا الفراخ والكاتشب لبيتزا الهوت دوج.",
       "review_status": "approved",
-      "approved_at": "2026-12-13T16:38:05+00:00"
+      "approved_at": "2026-12-13T16:38:05+00:00",
+      "yield_label": "بيتزتين"
     }
   ]
 }
