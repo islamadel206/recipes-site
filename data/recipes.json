@@ -114,7 +114,7 @@
           "amount": 1.5,
           "unit": "كوب",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "كوباية ونص بقسماط ناعم",
           "timestamp_source": "vidiq_transcript"
         },
@@ -123,7 +123,7 @@
           "amount": 0.5,
           "unit": "كوب",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "عليها نص كوباية دقيق",
           "timestamp_source": "vidiq_transcript"
         },
@@ -132,7 +132,7 @@
           "amount": 0.25,
           "unit": "كوب",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "وربع كوباية نشا عشان تزود القرمشة",
           "timestamp_source": "vidiq_transcript"
         },
@@ -141,7 +141,7 @@
           "amount": 1,
           "unit": "ملعقة كبيرة",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "والتوابل معلقة كبيرة ملح",
           "timestamp_source": "vidiq_transcript"
         },
@@ -150,7 +150,7 @@
           "amount": 1,
           "unit": "ملعقة صغيرة",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "ومعلقة صغيرة اسود",
           "timestamp_source": "vidiq_transcript"
         },
@@ -159,7 +159,7 @@
           "amount": 1,
           "unit": "ملعقة كبيرة",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "ومعلقة كبيرة بابريكا",
           "timestamp_source": "vidiq_transcript"
         },
@@ -168,7 +168,7 @@
           "amount": null,
           "unit": "حسب الذوق",
           "group": "التغليف",
-          "start_seconds": 78,
+          "start_seconds": 80,
           "source_evidence": "وشطة على حسب بتحبوها حراقة قد ايه",
           "timestamp_source": "vidiq_transcript"
         },

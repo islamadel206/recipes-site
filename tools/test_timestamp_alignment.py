@@ -101,7 +101,7 @@ class TimestampCaptionTests(unittest.TestCase):
 
         pane = recipes["crispy-chicken-pane"]
         pane_coating = [item for item in pane["ingredients"] if item.get("group") == "التغليف"]
-        self.assertEqual([item["start_seconds"] for item in pane_coating], [78, 78, 78, 78, 78, 78, 78, 94])
+        self.assertEqual([item["start_seconds"] for item in pane_coating], [80, 80, 80, 80, 80, 80, 80, 94])
         self.assertTrue(all(item["timestamp_source"] == "vidiq_transcript" for item in pane_coating))
         self.assertEqual([step["start_seconds"] for step in pane["steps"][3:7]], [61, 94, 94, 112])
 
