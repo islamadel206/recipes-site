@@ -4,6 +4,7 @@ import json, os, re, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
+from timestamp_alignment import fetch_caption_segments, format_caption_context
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "recipes.json"
@@ -22,9 +23,9 @@ PROMPT = """حلّل فيديو الطبخ والصوت والنص الظاهر 
   "tags":[],"prep_min":null,"cook_min":null,"servings":null,"yield_label":"","difficulty":"سهل/متوسط/صعب/غير محدد",
   "equipment":[],
   "ingredients":[{"group":"المجموعة","name":"المكون","amount":null,"unit":"الوحدة كما قيلت","note":"",
-   "start_seconds":null,"source_evidence":""}],
+   "caption_segment_id":null}],
   "steps":[{"section":"المرحلة","text":"الخطوة بالترتيب","uses_group":"اسم مجموعة المقادير المستخدمة كما هي، أو اتركه فارغًا","timer_min":null,"timer_max":null,
-   "start_seconds":null,"source_evidence":"","choice":"","option":""}],
+   "caption_segment_id":null,"choice":"","option":""}],
   "tips":[],"variations":[],"storage":"","serving_tip":"","needs_review":[]
  }],
  "error":""
@@ -37,8 +38,12 @@ PROMPT = """حلّل فيديو الطبخ والصوت والنص الظاهر 
 - لا تخمّن مقدارًا أو وحدة أو مكوّنًا أو زمنًا أو عدد حصص. servings معناها عدد الأشخاص فقط؛ إن لم يذكر الفيديو عدد الأشخاص صراحة فالقيمة null.
 - yield_label معناها ناتج الوصفة بالوحدات (مثل «بيتزتين» أو «رغيفين»)، اكتبها فقط لو العدد واضح من الفيديو، وما تستخدمهاش بدل عدد الأشخاص.
 - المقدار غير المؤكد amount=null مع بيان سبب الالتباس في needs_review. لا تحوّل حسب الذوق/الحاجة إلى رقم.
-- start_seconds إلزامي لكل مكوّن ولكل خطوة: عدد صحيح بالثواني من بداية الفيديو عند اللحظة التي يبدأ فيها المتحدث أو الشاشة بذكر هذا المكوّن بكميته أو هذه الخطوة. المكوّن المتكرر في أكثر من مجموعة (مثل الملح) له توقيته الخاص في كل مجموعة. توقيتات الخطوات متصاعدة مع ترتيب الفيديو. لا تخمّن: اتركه null فقط لو العنصر غير مذكور فعليًا في الفيديو.
-- source_evidence مقتطف قصير حقيقي من كلام/كتابة الفيديو يؤيد المعلومة، لا تخترع اقتباسًا.
+- ممنوع كتابة start_seconds أو اقتباس دليل من ذاكرة النموذج. استخدم caption_segment_id فقط من قائمة مقاطع الترجمة المؤقتة المرفقة أسفل التعليمات؛ الرقم هو معرّف مقطع وليس توقيتًا.
+- لكل مكوّن اختر المقطع الذي يبدأ عنده ذكره بالاسم أو بمرادف واضح، ويفضل عند ذكر كميته. المكون المتكرر في مجموعات مختلفة (مثل الملح) له مقطع مستقل لكل مجموعة.
+- لكل خطوة اختر المقطع الذي يبدأ عنده شرح تنفيذ الخطوة نفسها. أرقام مقاطع الخطوات يجب أن تكون متصاعدة أو متساوية.
+- لا تختَر مقطعًا لمجرد قربه زمنيًا؛ لو مش واضح من النص اترك caption_segment_id = null.
+- النظام وحده يحوّل معرّف المقطع إلى ثانية الفيديو وينقل نص الكابتشن حرفيًا إلى source_evidence.
+- إذا لم تتوفر ترجمة مؤقتة، اترك caption_segment_id = null لكل العناصر وأضف نقطة مراجعة تلقائيًا.
 - timer_min/max فقط عند وجود وقت صريح. احتفظ بالوحدات والكميات كما وردت، ولا تحوّلها.
 - أسماء المجموعات والمراحل لازم تستخدم مفردات ثابتة كلما انطبقت، عشان كل الوصفات تبان بنفس الشكل. المجموعات: "التتبيلة"، "خليط البيض"، "التغليف" (أي خلطة جافة بتتغلف بيها الحاجة: بقسماط/دقيق/نشا/كرسبي/كورن فليكس)، "العجينة"، "الحشو"، "الصوص"، "للقلي" أو "للتسوية"، "التزيين"، "للتقديم". المراحل: "التتبيل"، "تجهيز التغليف"، "تغليف ..." (مثل "تغليف الفراخ")، "القلي" أو "التسوية"، "التقديم". لو الوصفة فيها تغليف (بقسماط أو دقيق أو نشا) لازم يكون فيها مجموعة مقادير اسمها "التغليف" ومرحلة تغليف مستقلة في الخطوات، حتى لو الفيديو سمّاها "تتبيلة جافة" أو "خلطة البانيه". استخدم أسماء الفيديو نفسها لأي مجموعة مالهاش مفردة ثابتة.
 - رتّب الخطوات مثل الفيديو. استخدم choice وoption للبدائل الحقيقية فقط.
@@ -110,7 +115,21 @@ def amount_value(value):
         return int(number) if number.is_integer() else round(number,6)
     except (TypeError,ValueError): return None
 
-def normalize_recipe(src,vid,url,used_ids):
+def caption_fields(raw, caption_segments):
+    if not isinstance(raw, dict) or not caption_segments:
+        return {}
+    segment_id = positive_int(raw.get("caption_segment_id"))
+    if segment_id is None or segment_id >= len(caption_segments):
+        return {}
+    segment = caption_segments[segment_id]
+    if segment.get("id") != segment_id:
+        return {}
+    return {"start_seconds": int(segment["start_seconds"]),
+            "timestamp_source": "youtube_caption",
+            "timestamp_segment_id": segment_id,
+            "source_evidence": str(segment.get("text") or "")[:180]}
+
+def normalize_recipe(src,vid,url,used_ids,caption_segments=None):
     if not isinstance(src,dict): raise ValueError("عنصر وصفة غير صالح")
     slug = re.sub(r"[^a-z0-9]+","-",str(src.get("id","")).lower()).strip("-") or "recipe"
     rid = slug
@@ -129,10 +148,7 @@ def normalize_recipe(src,vid,url,used_ids):
         item = {"name":name,"amount":amount_value(raw.get("amount")),"unit":str(raw.get("unit") or "").strip()}
         for key in ("group","note"):
             if str(raw.get(key) or "").strip(): item[key] = str(raw[key]).strip()
-        seconds = positive_int(raw.get("start_seconds"))
-        if seconds is not None and seconds <= 36000: item["start_seconds"] = seconds
-        evidence = str(raw.get("source_evidence") or "").strip()[:180]
-        if evidence: item["source_evidence"] = evidence
+        item.update(caption_fields(raw, caption_segments or []))
         ingredients.append(item)
 
     steps = []
@@ -148,13 +164,14 @@ def normalize_recipe(src,vid,url,used_ids):
         minimum,maximum = positive_int(raw.get("timer_min")),positive_int(raw.get("timer_max"))
         if minimum is not None and 0 < minimum <= 10080: step["timer_min"] = minimum
         if maximum is not None and 0 < maximum <= 10080 and (minimum is None or maximum >= minimum): step["timer_max"] = maximum
-        seconds = positive_int(raw.get("start_seconds"))
-        if seconds is not None and seconds <= 36000: step["start_seconds"] = seconds
-        evidence = str(raw.get("source_evidence") or "").strip()[:180]
-        if evidence: step["source_evidence"] = evidence
+        step.update(caption_fields(raw, caption_segments or []))
         steps.append(step)
 
     review = [str(x).strip() for x in src.get("needs_review",[]) if str(x).strip()]
+    missing_timestamps = sum(1 for item in ingredients + steps
+                             if item.get("timestamp_source") not in ("youtube_caption","manual_verified"))
+    if missing_timestamps:
+        review.append("فيه %d مكوّن/خطوة من غير توقيت متزامن موثق؛ راجعهم قبل النشر." % missing_timestamps)
     recipe = {
         "id":rid,"title":str(src.get("title") or "").strip(),"summary":str(src.get("summary") or "").strip(),
         "category":str(src.get("category") or "متنوعة").strip() or "متنوعة",
@@ -263,13 +280,29 @@ def main():
         attempted += 1
         print("جاري تحليل الفيديو: " + vid)
         try:
-            parsed = parse_response(call_gemini(url))
+            caption_data = None
+            try:
+                caption_data = fetch_caption_segments(url)
+                caption_segments = caption_data["segments"]
+                print("تم تحميل %d مقطع ترجمة (%s%s)." % (
+                    len(caption_segments), caption_data["language"],
+                    " تلقائية" if caption_data["automatic"] else " يدوية"))
+            except Exception as caption_exc:
+                caption_segments = []
+                print("تنبيه: لا توجد ترجمة مؤقتة موثوقة: " + str(caption_exc)[:220])
+            prompt = PROMPT
+            if caption_segments:
+                prompt += "\n\nمقاطع الترجمة المؤقتة المرقمة. استخدم أرقام [id] فقط في caption_segment_id:\n" + format_caption_context(caption_segments)
+            parsed = parse_response(call_gemini(url,prompt))
             items = parsed.get("recipes",[])
             if not isinstance(items,list) or not items: raise ValueError(str(parsed.get("error") or "لم يتم العثور على وصفة"))
-            recipes = [normalize_recipe(item,vid,url,used_ids) for item in items]
+            recipes = [normalize_recipe(item,vid,url,used_ids,caption_segments) for item in items]
             coverage = timestamp_coverage(recipes)
             envelope = {"schema_version":2,"status":"pending_review","video_id":vid,"source_url":url,
-                "model":MODEL,"created_at":now(),"timestamp_coverage":coverage,"recipes":recipes}
+                "model":MODEL,"created_at":now(),"timestamp_coverage":coverage,
+                "timestamp_method":"youtube_caption_segments" if caption_segments else "unavailable",
+                "caption_language":caption_data.get("language") if caption_data else None,
+                "recipes":recipes}
             print("تغطية التوقيتات: مكونات " + "/".join(map(str,coverage["ingredients"])) +
                   "، خطوات " + "/".join(map(str,coverage["steps"])))
             (DRAFTS / (vid + ".json")).write_text(json.dumps(envelope,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

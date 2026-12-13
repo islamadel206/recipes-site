@@ -63,8 +63,9 @@
     const rest = seconds % 60;
     return hours ? pad(hours) + ":" + pad(minutes) + ":" + pad(rest) : pad(minutes) + ":" + pad(rest);
   };
-  const seekButton = (r, seconds, label) => {
-    const at = videoSeconds(seconds);
+  const seekButton = (r, item, label) => {
+    const verified = item && ["youtube_caption","manual_verified"].includes(item.timestamp_source);
+    const at = verified ? videoSeconds(item.start_seconds) : null;
     return r.video_id && at != null
       ? '<button type="button" class="source-time" data-seek="' + at + '" aria-label="' + esc(label + " عند " + clock(at)) + '" title="شغّل الفيديو من هنا">▶ <span>' + label + '</span><bdi class="clock" dir="ltr">' + clock(at) + "</bdi></button>"
       : "";
@@ -356,7 +357,7 @@
       '<article class="ingredient-group"><header><h3>' + esc(group) + '</h3><span>' + counted(items.length, F_ING) + "</span></header><ul>" +
       items.map((item) => {
         const amount = item.amount == null ? "" : amountText(item.amount * factor) + (item.unit ? " " : "");
-        const detail = seekButton(recipe,item.start_seconds,"شوف الكمية");
+        const detail = seekButton(recipe,item,"شوف الكمية");
         const note = item.note ? '<small class="ingredient-note">' + esc(item.note) + "</small>" : "";
         return '<li><div class="ingredient-label"><span>' + esc(item.name) + "</span>" + note + detail + "</div>" +
           '<strong class="ingredient-amount">' + esc(amount + (item.unit || "")) + "</strong></li>";
@@ -395,7 +396,7 @@
       const timer = num(step.timer_min) == null ? "" :
         (num(step.timer_max) != null && step.timer_max !== step.timer_min
           ? durationRange(step.timer_min, step.timer_max) : duration(step.timer_min));
-      const link = seekButton(recipe,step.start_seconds,"شوف الخطوة");
+      const link = seekButton(recipe,step,"شوف الخطوة");
       const group = step.uses_group ? '<span class="used-group">استخدم: ' + esc(step.uses_group) + "</span>" : "";
       return '<li class="recipe-step ' + (checked ? "done" : "") + '" data-step="' + step.index +
         '" tabindex="0" role="checkbox" aria-checked="' + checked + '"><span class="step-number">' +

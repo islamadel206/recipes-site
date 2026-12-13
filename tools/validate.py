@@ -16,9 +16,9 @@ def timestamp_warning(recipe,label):
     if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
     ing = [i for i in recipe.get("ingredients",[]) if isinstance(i,dict)]
     stp = [x for x in recipe.get("steps",[]) if isinstance(x,dict)]
-    mi = sum(1 for i in ing if i.get("start_seconds") is None)
-    ms = sum(1 for x in stp if x.get("start_seconds") is None)
-    if mi or ms: return label + ": من غير توقيت: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
+    mi = sum(1 for item in ing if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None)
+    ms = sum(1 for item in stp if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None)
+    if mi or ms: return label + ": توقيتات غير موثقة/ناقصة: " + str(mi) + " من " + str(len(ing)) + " مكوّن، " + str(ms) + " من " + str(len(stp)) + " خطوة"
     return None
 
 COATING_WORDS = ("بقسماط","كرسبي","كورن فليكس","بانكو","فتات خبز","خلطة تغليف","دقيق للتغليف","نشا للتغليف")
@@ -58,6 +58,7 @@ def timestamp_order_issues(recipe,label):
     for index,step in enumerate(recipe.get("steps",[]),1):
         if not isinstance(step,dict): continue
         seconds = step.get("start_seconds")
+        if step.get("timestamp_source") not in ("youtube_caption","manual_verified"): continue
         if not is_number(seconds) or seconds < 0 or not float(seconds).is_integer(): continue
         if previous is not None and seconds < previous:
             issues.append(label + " / الخطوة " + str(index) + ": توقيت الفيديو رجع للخلف؛ راجع start_seconds مقارنة بالخطوة السابقة.")
@@ -68,7 +69,11 @@ def timestamp_evidence_warning(recipe,label):
     """تنبيه لو فيه توقيت محفوظ من غير دليل نصي يساعد على مراجعته."""
     if not isinstance(recipe,dict) or not recipe.get("video_id"): return None
     items = [item for key in ("ingredients","steps") for item in recipe.get(key,[]) if isinstance(item,dict)]
-    missing = sum(1 for item in items if item.get("start_seconds") is not None and not str(item.get("source_evidence") or "").strip())
+    missing = sum(1 for item in items if item.get("start_seconds") is not None and (
+        item.get("timestamp_source") not in ("youtube_caption","manual_verified") or
+        not str(item.get("source_evidence") or "").strip() or
+        (item.get("timestamp_source") == "youtube_caption" and not isinstance(item.get("timestamp_segment_id"), int))
+    ))
     if missing:
         return label + ": فيه " + str(missing) + " توقيت من غير source_evidence."
     return None
@@ -105,6 +110,17 @@ def validate_recipe(recipe,label,errors):
         seconds = item.get("start_seconds")
         if seconds is not None and (not is_number(seconds) or seconds < 0 or not float(seconds).is_integer() or seconds > 36000):
             errors.append(where + ": start_seconds غير صالح")
+        source = item.get("timestamp_source")
+        if source is not None and source not in ("youtube_caption","manual_verified"):
+            errors.append(where + ": timestamp_source غير معروف")
+        if source == "youtube_caption":
+            if not isinstance(item.get("timestamp_segment_id"), int) or not str(item.get("source_evidence") or "").strip():
+                errors.append(where + ": توقيت الترجمة لازم يكون له segment_id ودليل نصي")
+        elif source == "manual_verified":
+            if not str(item.get("source_evidence") or "").strip():
+                errors.append(where + ": التوقيت اليدوي لازم يكون له دليل مراجعة")
+        elif item.get("timestamp_segment_id") is not None:
+            errors.append(where + ": timestamp_segment_id موجود من غير مصدر توقيت موثق")
         if item.get("source_evidence") is not None and not isinstance(item.get("source_evidence"),str):
             errors.append(where + ": source_evidence يجب أن يكون نصًا")
 
@@ -123,6 +139,17 @@ def validate_recipe(recipe,label,errors):
         seconds = step.get("start_seconds")
         if seconds is not None and (not is_number(seconds) or seconds < 0 or not float(seconds).is_integer() or seconds > 36000):
             errors.append(where + ": start_seconds غير صالح")
+        source = step.get("timestamp_source")
+        if source is not None and source not in ("youtube_caption","manual_verified"):
+            errors.append(where + ": timestamp_source غير معروف")
+        if source == "youtube_caption":
+            if not isinstance(step.get("timestamp_segment_id"), int) or not str(step.get("source_evidence") or "").strip():
+                errors.append(where + ": توقيت الترجمة لازم يكون له segment_id ودليل نصي")
+        elif source == "manual_verified":
+            if not str(step.get("source_evidence") or "").strip():
+                errors.append(where + ": التوقيت اليدوي لازم يكون له دليل مراجعة")
+        elif step.get("timestamp_segment_id") is not None:
+            errors.append(where + ": timestamp_segment_id موجود من غير مصدر توقيت موثق")
         if step.get("source_evidence") is not None and not isinstance(step.get("source_evidence"),str):
             errors.append(where + ": source_evidence يجب أن يكون نصًا")
 

@@ -1,152 +1,214 @@
 #!/usr/bin/env python3
-"""
-يضيف توقيتات الفيديو (start_seconds) للوصفات المنشورة اللي ناقصها، من غير ما يغيّر أي مقدار أو نص.
-
-- بيكلّم Gemini بالفيديو + قوائم المكونات والخطوات المرقّمة، ويطلب منه التوقيت بس.
-- بيكتب في الحقلين start_seconds و source_evidence فقط، ومش بيكتب فوق توقيت موجود.
-- بعد التطبيق بيتأكد إن باقي بيانات الوصفة مطابقة تمامًا للأصل قبل الحفظ.
-- توقيتات الخطوات لازم تكون متصاعدة؛ أي توقيت يرجع لورا بيتلغي. لو أكتر من 40% اتلغوا، الوصفة بتتخطى.
-
-الاستخدام:  python3 tools/backfill_timestamps.py [VIDEO_ID ...]   (من غير معاملات = كل الوصفات الناقصة)
-"""
+"""Rebuild published recipe timestamps from actual timestamped YouTube captions."""
 import copy, json, os, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import extract_recipes as ex  # نفس الاتصال بـ Gemini ونفس تحليل الرد
+import extract_recipes as ex
+from timestamp_alignment import fetch_caption_segments, format_caption_context
 
 ROOT = ex.ROOT
 DATA = ex.DATA
 REPORT_DIR = ex.DRAFTS / "reports"
-MAX_SECONDS = 36000
-TOUCHED = ("start_seconds", "source_evidence")
+TOUCHED = ("start_seconds", "source_evidence", "timestamp_source", "timestamp_segment_id")
 
-PROMPT = """أمامك فيديو طبخ ووصفة مكتوبة منه. مهمتك الوحيدة: تحديد اللحظة التي يبدأ فيها الفيديو بذكر أو عرض كل عنصر في القوائم أدناه.
-لا تغيّر أي نص، ولا تضف ولا تحذف عناصر، ولا تصحح مقادير.
+PROMPT = """مهمتك مطابقة كل مكوّن وكل خطوة مع مقطع ترجمة موجود بالفعل.
+قواعد لا تتجاوزها:
+- لا تكتب ثواني ولا timestamps من عندك؛ اختر segment_id فقط من قائمة المقاطع.
+- اختر المقطع الذي يبدأ عنده ذكر المكوّن نفسه أو شرح الخطوة نفسها.
+- المكوّنات المتكررة (مثل الملح) لها مقطع مستقل لكل مجموعة عند تكرار ذكرها.
+- لا تختَر مقطعًا لمجرد قربه زمنيًا. لو النص لا يذكر المكوّن/الخطوة بوضوح، استخدم null.
+- الخطوات لازم تكون بترتيب الفيديو. لا تغيّر ترتيبها المكتوب.
+- لا تغيّر نص الوصفة أو المقادير أو أي شيء آخر.
+- أعد JSON فقط:
+{"ingredients":[{"i":0,"segment_id":null}],"steps":[{"i":0,"segment_id":null}]}
 
-- start_seconds: عدد صحيح بالثواني من بداية الفيديو، عند اللحظة التي يبدأ فيها المتحدث أو الشاشة بذكر هذا المكوّن (بكميته) أو هذه الخطوة.
-- المكوّن المتكرر في أكثر من مجموعة (مثل الملح) له توقيته الخاص في كل مجموعة.
-- لا تخمّن: لو العنصر غير مذكور فعليًا في الفيديو اترك start_seconds = null.
-- ترتيب الخطوات في الفيديو هو ترتيب القائمة، فتوقيتاتها متصاعدة.
-- source_evidence: مقتطف قصير حقيقي (حتى 12 كلمة) من كلام الفيديو عند هذه اللحظة، أو نص فارغ. لا تخترع اقتباسًا.
-
-المكونات:
+المقادير:
 {ingredients}
 
 الخطوات:
 {steps}
 
-أخرج JSON فقط بهذا الشكل (نفس أرقام [i]):
-{{"ingredients":[{{"i":0,"start_seconds":null,"source_evidence":""}}],"steps":[{{"i":0,"start_seconds":null,"source_evidence":""}}]}}
+مقاطع الترجمة المرقمة (اختر أرقامها كما هي):
+{captions}
 """
 
 def now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
-def prompt_for(recipe):
-    ing = []
-    for n, i in enumerate(recipe.get("ingredients", [])):
-        qty = " ".join(str(x) for x in (i.get("amount"), i.get("unit")) if x not in (None, ""))
-        ing.append("[%d] [%s] %s%s" % (n, i.get("group") or "-", i.get("name", ""), (" — " + qty) if qty else ""))
-    stp = ["[%d] %s" % (n, s.get("text", "")) for n, s in enumerate(recipe.get("steps", []))]
-    return PROMPT.format(ingredients="\n".join(ing), steps="\n".join(stp))
+def prompt_for(recipe, segments):
+    ingredients = []
+    for n, item in enumerate(recipe.get("ingredients", [])):
+        qty = " ".join(str(x) for x in (item.get("amount"), item.get("unit")) if x not in (None, ""))
+        ingredients.append("[%d] المجموعة=%s | %s%s" % (
+            n, item.get("group") or "-", item.get("name", ""),
+            (" — " + qty) if qty else ""))
+    steps = ["[%d] %s" % (n, item.get("text", "")) for n, item in enumerate(recipe.get("steps", []))]
+    return PROMPT.format(ingredients="\n".join(ingredients),
+                         steps="\n".join(steps),
+                         captions=format_caption_context(segments))
 
-def clean_seconds(value):
-    s = ex.positive_int(value)
-    return s if s is not None and s <= MAX_SECONDS else None
-
-def collect(result, key, count):
-    """i -> (seconds, evidence) بعد تنضيف الرد."""
+def collect(result, key, count, segments):
     out = {}
+    valid_ids = {item["id"] for item in segments}
     for item in result.get(key, []) or []:
-        if not isinstance(item, dict): continue
-        try: i = int(item.get("i"))
-        except (TypeError, ValueError): continue
-        if not 0 <= i < count or i in out: continue
-        out[i] = (clean_seconds(item.get("start_seconds")), str(item.get("source_evidence") or "").strip()[:180])
+        if not isinstance(item, dict):
+            continue
+        try:
+            index = int(item.get("i"))
+            segment_id = int(item.get("segment_id"))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= index < count and segment_id in valid_ids and index not in out:
+            out[index] = segment_id
     return out
 
-def apply(recipe, result):
-    """بيرجع (وصفة جديدة، تقرير). مفيش تعديل غير start_seconds/source_evidence."""
+def set_segment(item, segment_id, segments):
+    if segment_id is None:
+        return False
+    segment = segments[segment_id]
+    item["start_seconds"] = int(segment["start_seconds"])
+    item["timestamp_source"] = "youtube_caption"
+    item["timestamp_segment_id"] = segment_id
+    item["source_evidence"] = str(segment.get("text") or "")[:180]
+    return True
+
+def clear_timestamp(item):
+    for key in TOUCHED:
+        item.pop(key, None)
+
+def apply(recipe, result, segments):
     new = copy.deepcopy(recipe)
-    ing_map = collect(result, "ingredients", len(new["ingredients"]))
-    stp_map = collect(result, "steps", len(new["steps"]))
-    report = {"ingredients_added": 0, "steps_added": 0, "steps_dropped_non_monotonic": 0}
+    ingredients_map = collect(result, "ingredients", len(new["ingredients"]), segments)
+    steps_map = collect(result, "steps", len(new["steps"]), segments)
+    for item in new["ingredients"] + new["steps"]:
+        clear_timestamp(item)
 
-    for i, item in enumerate(new["ingredients"]):
-        sec, ev = ing_map.get(i, (None, ""))
-        if sec is None or item.get("start_seconds") is not None: continue
-        item["start_seconds"] = sec
-        if ev and not item.get("source_evidence"): item["source_evidence"] = ev
-        report["ingredients_added"] += 1
+    matched_ingredients = 0
+    for index, item in enumerate(new["ingredients"]):
+        if set_segment(item, ingredients_map.get(index), segments):
+            matched_ingredients += 1
 
-    # الخطوات: التوقيتات لازم تتصاعد مع ترتيب الفيديو
-    last, proposed = -1, 0
-    for i, step in enumerate(new["steps"]):
-        existing = step.get("start_seconds")
-        if existing is not None:
-            last = max(last, existing); continue
-        sec, ev = stp_map.get(i, (None, ""))
-        if sec is None: continue
-        proposed += 1
-        if sec < last:
-            report["steps_dropped_non_monotonic"] += 1; continue
-        step["start_seconds"] = sec; last = sec
-        if ev and not step.get("source_evidence"): step["source_evidence"] = ev
-        report["steps_added"] += 1
-    report["unreliable"] = proposed >= 3 and report["steps_dropped_non_monotonic"] / proposed > 0.4
+    matched_steps = 0
+    rejected_order = []
+    previous = -1
+    for index, item in enumerate(new["steps"]):
+        segment_id = steps_map.get(index)
+        if segment_id is None:
+            continue
+        candidate = copy.deepcopy(item)
+        if not set_segment(candidate, segment_id, segments):
+            continue
+        seconds = candidate["start_seconds"]
+        if seconds < previous:
+            rejected_order.append(index)
+            continue
+        new["steps"][index] = candidate
+        previous = seconds
+        matched_steps += 1
+
+    report = {
+        "ingredients_matched": matched_ingredients,
+        "ingredients_total": len(new["ingredients"]),
+        "steps_matched": matched_steps,
+        "steps_total": len(new["steps"]),
+        "steps_rejected_out_of_order": rejected_order,
+        "unmatched_ingredients": [i for i, item in enumerate(new["ingredients"]) if "start_seconds" not in item],
+        "unmatched_steps": [i for i, item in enumerate(new["steps"]) if "start_seconds" not in item],
+    }
     return new, report
 
-def strip(obj):
-    """نسخة بدون الحقلين المسموح تعديلهما، للتأكد إن باقي الوصفة لم يتغير."""
-    o = copy.deepcopy(obj)
-    for group in ("ingredients", "steps"):
-        for item in o.get(group, []):
-            for k in TOUCHED: item.pop(k, None)
-    return o
+def same_except_timestamps(left, right):
+    a, b = copy.deepcopy(left), copy.deepcopy(right)
+    for recipe in (a, b):
+        for group in ("ingredients", "steps"):
+            for item in recipe.get(group, []):
+                clear_timestamp(item)
+    return a == b
 
-def missing(recipe):
-    return any(x.get("start_seconds") is None for g in ("ingredients", "steps") for x in recipe.get(g, []))
+def requested_ids():
+    args = sys.argv[1:]
+    if args:
+        return set(args)
+    env_id = os.environ.get("VIDEO_ID", "").strip()
+    if env_id:
+        return {env_id}
+    if os.environ.get("GITHUB_EVENT_NAME") == "push":
+        request_file = ROOT / "timestamp-refresh.json"
+        if request_file.exists():
+            request = json.loads(request_file.read_text(encoding="utf-8"))
+            values = request.get("video_ids", []) if isinstance(request, dict) else []
+            return {str(value) for value in values if re.fullmatch(r"[A-Za-z0-9_-]{11}", str(value))}
+    return set()
 
 def main():
-    if not ex.KEY: sys.exit("GEMINI_API_KEY مش موجود")
-    wanted = set(sys.argv[1:])
+    if not ex.KEY:
+        sys.exit("GEMINI_API_KEY مش موجود")
+    wanted = requested_ids()
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    report, changed = [], False
-    for idx, recipe in enumerate(data["recipes"]):
-        vid = recipe.get("video_id")
-        if not vid or (wanted and vid not in wanted) or not missing(recipe): continue
-        print("جاري تحديد التوقيتات: %s (%s)" % (recipe.get("id"), vid))
-        entry = {"recipe": recipe.get("id"), "video_id": vid}
+    report = []
+    changed = False
+
+    for idx, recipe in enumerate(data.get("recipes", [])):
+        video_id = recipe.get("video_id")
+        if not video_id or (wanted and video_id not in wanted):
+            continue
+        entry = {"recipe": recipe.get("id"), "video_id": video_id}
+        print("إعادة مزامنة توقيتات: %s (%s)" % (recipe.get("title"), video_id))
         try:
-            result = ex.parse_response(ex.call_gemini(recipe.get("source_url") or "https://www.youtube.com/watch?v=" + vid, prompt_for(recipe)))
-            new, stats = apply(recipe, result)
+            caption_data = fetch_caption_segments(recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id)
+            segments = caption_data["segments"]
+            entry["caption_language"] = caption_data["language"]
+            entry["caption_automatic"] = caption_data["automatic"]
+            response = ex.call_gemini(
+                recipe.get("source_url") or "https://www.youtube.com/watch?v=" + video_id,
+                prompt_for(recipe, segments)
+            )
+            mapping = ex.parse_response(response)
+            updated, stats = apply(recipe, mapping, segments)
             entry.update(stats)
-            if stats["unreliable"]:
-                entry["status"] = "skipped_unreliable"
-            elif strip(new) != strip(recipe):
-                entry["status"] = "refused_content_changed"   # أمان إضافي، مفروض ماتحصلش
-            else:
-                data["recipes"][idx] = new; changed = True; entry["status"] = "applied"
-                entry["still_missing"] = [sum(1 for x in new[g] if x.get("start_seconds") is None) for g in ("ingredients", "steps")]
+            if not same_except_timestamps(recipe, updated):
+                raise RuntimeError("تغيرت بيانات خارج حقول التوقيت؛ تم رفض التعديل")
+            if updated != recipe:
+                data["recipes"][idx] = updated
+                changed = True
+            entry["status"] = "synced"
         except Exception as exc:
-            entry["status"] = "failed"; entry["error"] = str(exc)[:400]
-        print("  ->", entry["status"], {k: v for k, v in entry.items() if k not in ("recipe", "video_id", "status")})
+            entry["status"] = "failed"
+            entry["error"] = str(exc)[:500]
+        print("  -> %s | مكونات %s/%s | خطوات %s/%s" % (
+            entry["status"], entry.get("ingredients_matched", 0), entry.get("ingredients_total", 0),
+            entry.get("steps_matched", 0), entry.get("steps_total", 0)))
         report.append(entry)
+
     if changed:
         DATA.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    rid = re.sub(r"[^A-Za-z0-9_-]", "-", os.environ.get("GITHUB_RUN_ID", "local"))
-    (REPORT_DIR / ("backfill-" + rid + ".json")).write_text(
-        json.dumps({"updated_at": now(), "results": report}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    failed = [e for e in report if e["status"] in ("failed", "refused_content_changed")]
+    run_id = re.sub(r"[^A-Za-z0-9_-]", "-", os.environ.get("GITHUB_RUN_ID", "local"))
+    report_path = REPORT_DIR / ("backfill-" + run_id + ".json")
+    report_path.write_text(json.dumps({"updated_at": now(), "method": "youtube_caption_segments", "results": report},
+                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
-        with open(summary, "a", encoding="utf-8") as f:
-            f.write("## إضافة توقيتات الفيديو\n\n")
-            for e in report: f.write("- `%s`: **%s**\n" % (e["recipe"], e["status"]))
-            if not report: f.write("- كل الوصفات فيها توقيتات بالفعل.\n")
-    if failed: sys.exit(1)
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("## إعادة مزامنة توقيتات الفيديو\n\n")
+            for item in report:
+                stream.write("- **%s**: %s — مكونات %s/%s، خطوات %s/%s\n" % (
+                    item.get("recipe"), item.get("status"),
+                    item.get("ingredients_matched", 0), item.get("ingredients_total", 0),
+                    item.get("steps_matched", 0), item.get("steps_total", 0)))
+            if not report:
+                stream.write("- لم يتم العثور على وصفات مطابقة لمعرفات الفيديو المطلوبة.\n")
 
-if __name__ == "__main__": main()
+    failures = [item for item in report if item["status"] == "failed"]
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as stream:
+            stream.write("has_failures=" + str(bool(failures)).lower() + "\n")
+            stream.write("failed_count=" + str(len(failures)) + "\n")
+
+if __name__ == "__main__":
+    main()

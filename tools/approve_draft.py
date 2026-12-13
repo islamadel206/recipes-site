@@ -40,7 +40,14 @@ def main():
     unresolved = []
     for recipe in recipes:
         if not isinstance(recipe,dict): sys.exit("المسودة تحتوي على وصفة غير سليمة.")
-        for note in recipe.get("needs_review",[]): unresolved.append(str(recipe.get("title") or recipe.get("id")) + ": " + str(note))
+        title = str(recipe.get("title") or recipe.get("id"))
+        for note in recipe.get("needs_review",[]): unresolved.append(title + ": " + str(note))
+        for group in ("ingredients", "steps"):
+            for index, item in enumerate(recipe.get(group, []), 1):
+                if item.get("timestamp_source") not in ("youtube_caption","manual_verified") or item.get("start_seconds") is None:
+                    unresolved.append("%s: %s رقم %d محتاج توقيت متراجع من الفيديو." % (title, "المكوّن" if group == "ingredients" else "الخطوة", index))
+                elif not str(item.get("source_evidence") or "").strip():
+                    unresolved.append("%s: %s رقم %d ناقصه دليل التوقيت." % (title, "المكوّن" if group == "ingredients" else "الخطوة", index))
     if unresolved:
         print("لا يمكن الاعتماد قبل حل نقاط المراجعة في ملف المسودة:")
         for note in unresolved: print("- " + note)
