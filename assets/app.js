@@ -95,7 +95,7 @@
         const meta = [time ? "⏱ " + time : "", servings ? "🍽 " + servings : "", r.difficulty ? "✦ " + r.difficulty : ""].filter(Boolean);
         return '<a class="recipe-card" href="recipe.html?id=' + encodeURIComponent(r.id) + '">' +
           '<div class="recipe-card-image' + (image ? "" : " no-image") + '">' +
-          (image ? '<img loading="lazy" src="' + esc(image) + '" alt="' + esc(r.title) + '" onerror="this.remove();this.parentNode.classList.add(\\'no-image\\')">' : '<span>🍽</span>') +
+          (image ? '<img loading="lazy" src="' + esc(image) + '" alt="' + esc(r.title) + '" onerror="this.remove();this.parentNode.classList.add(\'no-image\')">' : '<span>🍽</span>') +
           '<span class="tag">' + esc(r.category || "وصفات") + "</span></div>" +
           '<div class="recipe-card-body"><h2>' + esc(r.title) + "</h2><p>" + esc(r.summary || "") + "</p>" +
           (meta.length ? '<div class="meta">' + meta.map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" : "") +
@@ -258,7 +258,7 @@
       '<a class="back-link" href="index.html">← كل الوصفات</a>' +
       '<section class="recipe-hero">' +
         (image ? '<div class="recipe-cover"><img src="' + esc(image) + '" alt="' + esc(recipe.title) +
-          '" onerror="this.remove();this.parentNode.classList.add(\\'image-unavailable\\')"></div>' : "") +
+          '" onerror="this.remove();this.parentNode.classList.add(\'image-unavailable\')"></div>' : "") +
         '<div class="recipe-heading"><div class="recipe-kickers"><span class="tag">' + esc(recipe.category || "وصفات") +
           "</span>" + (recipe.difficulty ? '<span class="difficulty">✦ ' + esc(recipe.difficulty) + "</span>" : "") +
         "</div><h1>" + esc(recipe.title) + "</h1><p>" + esc(recipe.summary || "") + "</p>" +
