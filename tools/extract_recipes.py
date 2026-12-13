@@ -175,8 +175,13 @@ def read_failures():
     if not isinstance(raw,dict): return {}
     converted = {}
     for key,value in raw.items():
-        if isinstance(value,dict): converted[key] = value
-        else: converted[key] = {"video_id":video_id(key),"url":key,"error":str(value),"attempts":1,"updated_at":now()}
+        if isinstance(value,dict):
+            record = value
+        else:
+            record = {"video_id":video_id(key),"url":key,"error":str(value),"attempts":1,"updated_at":now()}
+        # توحيد مفاتيح سجل الإصدارات القديمة (التي كانت تستخدم الرابط) إلى video_id.
+        canonical_key = record.get("video_id") or key
+        converted[canonical_key] = record
     return converted
 
 def write_outputs(failed,pending):
