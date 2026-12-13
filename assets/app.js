@@ -263,7 +263,9 @@
           "</span>" + (recipe.difficulty ? '<span class="difficulty">✦ ' + esc(recipe.difficulty) + "</span>" : "") +
         "</div><h1>" + esc(recipe.title) + "</h1><p>" + esc(recipe.summary || "") + "</p>" +
         ((recipe.tags || []).length ? '<div class="mini-tags">' + recipe.tags.slice(0,4).map((x) => "<span>#" + esc(x) + "</span>").join("") + "</div>" : "") +
-        '<div class="recipe-actions"><button type="button" class="action-button" id="print">طباعة الوصفة</button>' +
+        '<div class="recipe-actions">' +
+          (recipe.source_url ? '<a class="action-button video-action" href="' + esc(recipe.source_url) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> مشاهدة الفيديو</a>' : "") +
+          '<button type="button" class="action-button" id="print">طباعة الوصفة</button>' +
           '<button type="button" class="action-button secondary" id="share">مشاركة</button></div></div>' +
       "</section>" + factsHTML() +
       (review.length ? '<details class="review-notes"><summary>ملاحظات صغيرة على الوصفة</summary><ul>' +
@@ -281,8 +283,7 @@
       "</div>" +
       (extrasHTML() ? '<section class="extras-section"><div class="panel-heading"><div><span class="section-kicker">على السريع</span><h2>حاجات تفيدك</h2></div></div>' +
         '<div class="extras-grid">' + extrasHTML() + "</div></section>" : "") +
-      (recipe.source_url ? '<p class="video-source"><a href="' + esc(recipe.source_url) +
-        '" target="_blank" rel="noopener">افتح فيديو الوصفة الأصلي على يوتيوب ↗</a></p>' : "");
+      "";
 
     root.querySelectorAll(".recipe-step").forEach((li) => {
       const toggle = () => {
